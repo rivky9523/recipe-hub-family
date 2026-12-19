@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getCurrentUser, clearToken } from './auth'
+import { wakeUpServer } from './api'
 import { useLang } from './i18n.jsx'
 import Login from './pages/Login'
 import Recipes from './pages/Recipes'
@@ -10,6 +11,8 @@ export default function App() {
   const [user, setUser] = useState(() => getCurrentUser())
   const [toasts, setToasts] = useState([])
   const [theme, setTheme] = useState(() => localStorage.getItem('recipe_hub_theme') || 'light')
+
+  useEffect(() => { wakeUpServer() }, [])
 
   // החלת ה-theme על כל המסמך + שמירה
   useEffect(() => {

@@ -6,6 +6,7 @@ import com.yr.recipemanager.repository.RecipeRepository;
 import com.yr.recipemanager.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -25,18 +26,28 @@ public class DataSeeder implements CommandLineRunner {
     private final UserRepository userRepository;
     private final RecipeRepository recipeRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String adminPassword;
+    private final boolean seedDemoData;
 
     public DataSeeder(UserRepository userRepository,
                       RecipeRepository recipeRepository,
-                      PasswordEncoder passwordEncoder) {
+                      PasswordEncoder passwordEncoder,
+                      @Value("${app.admin-password:admin123}") String adminPassword,
+                      @Value("${app.seed-demo-data:true}") boolean seedDemoData) {
         this.userRepository = userRepository;
         this.recipeRepository = recipeRepository;
         this.passwordEncoder = passwordEncoder;
+        this.adminPassword = adminPassword;
+        this.seedDemoData = seedDemoData;
     }
 
     @Override
     public void run(String... args) {
-        seedUser("admin", "admin123", List.of("ROLE_ADMIN"));
+        // בענן: ADMIN_PASSWORD קובע את הסיסמה, ו-SEED_DEMO_DATA=false מדלג על משתמש ומתכוני הדוגמה
+        seedUser("admin", adminPassword, List.of("ROLE_ADMIN"));
+        if (!seedDemoData) {
+            return;
+        }
         seedUser("user", "user123", List.of("ROLE_USER"));
 
         if (recipeRepository.count() == 0) {

@@ -1,0 +1,79 @@
+# העלאה ל-Render (מסלול חינמי, בלי כרטיס אשראי) — Blueprint.
+# מסד הנתונים: Neon (חינמי, לא נמחק). מכניסים את הכתובת שלו ב-DATABASE_URL.
+#
+# שלושה חלקים:
+#   recipehub-60f04b       — האתר (סטטי, חינמי, לא נרדם)
+#   recipehub-api-60f04b   — שירות ההתחברות / שער הכניסה (security-service)
+#   recipehub-data-60f04b  — שירות הנתונים (jpa-service), מוגן במפתח סודי משותף
+#
+# אם Render נותן לשירות כתובת אחרת מהכתובות שכאן (שם תפוס), מעדכנים את
+# JPA_SERVICE_URL / ALLOWED_ORIGINS / VITE_API_URL בהגדרות השירות.
+
+envVarGroups:
+  - name: recipehub-shared
+    envVars:
+      # מפתח סודי שרק שני השירותים מכירים (ראו InternalKeyFilter)
+      - key: INTERNAL_API_KEY
+        generateValue: true
+
+services:
+  # ───────────── שירות הנתונים (jpa-service) ─────────────
+  - type: web
+    name: recipehub-data-60f04b
+    runtime: docker
+    plan: free
+    dockerContext: ./jpa-service
+    dockerfilePath: ./jpa-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: recipehub-shared
+      # כתובת החיבור מ-Neon (postgresql://...). נשאלת בזמן היצירה.
+      - key: DATABASE_URL
+        sync: false
+      # הסיסמה של משתמש admin. נשאלת בזמן היצירה — רק את יודעת אותה.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: SHOW_SQL
+        value: "false"
+      - key: HEALTH_DETAILS
+        value: never
+      # זיכרון מותאם ל-512MB של המסלול החינמי + עלייה מהירה יותר
+      - key: JAVA_TOOL_OPTIONS
+        value: -Dfile.encoding=UTF-8 -XX:MaxRAMPercentage=65 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
+
+  # ───────────── שירות ההתחברות / שער הכניסה (security-service) ─────────────
+  - type: web
+    name: recipehub-api-60f04b
+    runtime: docker
+    plan: free
+    dockerContext: ./security-service
+    dockerfilePath: ./security-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: recipehub-shared
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JPA_SERVICE_URL
+        value: https://recipehub-data-60f04b.onrender.com
+      - key: ALLOWED_ORIGINS
+        value: https://recipehub-60f04b.onrender.com
+      - key: HEALTH_DETAILS
+        value: never
+      - key: JAVA_TOOL_OPTIONS
+        value: -Dfile.encoding=UTF-8 -XX:MaxRAMPercentage=65 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
+
+  # ───────────── האתר (React, סטטי) ─────────────
+  - type: web
+    name: recipehub-60f04b
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://recipehub-api-60f04b.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

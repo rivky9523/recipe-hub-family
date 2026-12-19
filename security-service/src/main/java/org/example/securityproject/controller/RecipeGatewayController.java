@@ -1,6 +1,6 @@
 package org.example.securityproject.controller;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.example.securityproject.config.JpaServiceClient;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -35,10 +35,10 @@ public class RecipeGatewayController {
     private static final MediaType JSON_UTF8 = new MediaType("application", "json", StandardCharsets.UTF_8);
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String jpaServiceUrl;
+    private final JpaServiceClient jpa;
 
-    public RecipeGatewayController(@Value("${app.jpa-service.url}") String jpaServiceUrl) {
-        this.jpaServiceUrl = jpaServiceUrl;
+    public RecipeGatewayController(JpaServiceClient jpa) {
+        this.jpa = jpa;
     }
 
     @GetMapping
@@ -99,11 +99,12 @@ public class RecipeGatewayController {
         // לכן מקודדים את שם המשתמש (ה-jpa-service מפענח בחזרה).
         headers.set("X-User-Name", URLEncoder.encode(auth.getName(), StandardCharsets.UTF_8));
         headers.set("X-User-Role", extractRole(auth));
+        jpa.addAuth(headers);
 
         HttpEntity<byte[]> entity = new HttpEntity<>(body, headers);
         try {
             ResponseEntity<byte[]> upstream =
-                    restTemplate.exchange(jpaServiceUrl + path, method, entity, byte[].class);
+                    restTemplate.exchange(jpa.baseUrl() + path, method, entity, byte[].class);
             // רק סטטוס + גוף (בלי כותרות hop-by-hop של ה-upstream כמו Transfer-Encoding,
             // אחרת ה-Tomcat שלנו יוסיף עוד אחת ו-nginx ידחה עם 502).
             return ResponseEntity.status(upstream.getStatusCode())

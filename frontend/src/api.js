@@ -1,8 +1,15 @@
 import axios from 'axios'
 import { getToken, clearToken } from './auth'
 
-// baseURL ריק: בפיתוח Vite מ-proxy ל-8081, בפרודקשן nginx מ-proxy.
-const api = axios.create({ baseURL: '' })
+// baseURL ריק: בפיתוח Vite מ-proxy ל-8081, ב-docker-compose nginx מ-proxy.
+// בענן (אתר סטטי) VITE_API_URL מכיל את כתובת ה-security-service.
+export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const api = axios.create({ baseURL: API_URL })
+
+// בשירותי ענן חינמיים השרת "נרדם" — מעירים אותו כבר כשהאתר נטען, בזמן שמקלידים שם וסיסמה.
+export function wakeUpServer() {
+  if (API_URL) fetch(`${API_URL}/actuator/health`).catch(() => {})
+}
 
 // מצרף את ה-JWT לכל בקשה.
 api.interceptors.request.use((config) => {

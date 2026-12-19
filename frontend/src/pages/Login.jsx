@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { login, register } from '../api'
+import { login, register, API_URL } from '../api'
 import { saveToken } from '../auth'
 import { useLang } from '../i18n.jsx'
 import LanguageSelect from '../components/LanguageSelect'
@@ -10,6 +10,7 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [slow, setSlow] = useState(false) // השרת מתעורר (ענן חינמי)
 
   const isRegister = mode === 'register'
 
@@ -17,6 +18,7 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
     e.preventDefault()
     if (!username.trim() || !password.trim()) return
     setLoading(true)
+    const slowTimer = setTimeout(() => setSlow(true), 4000)
     try {
       const token = isRegister
         ? await register(username, password)
@@ -33,6 +35,8 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
         showToast(t('toast.loginFailed'), 'error')
       }
     } finally {
+      clearTimeout(slowTimer)
+      setSlow(false)
       setLoading(false)
     }
   }
@@ -75,6 +79,7 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
             {loading ? t('action.pleaseWait') : isRegister ? t('action.createAccount') : t('action.signIn')}
           </button>
         </form>
+        {slow && <p className="wake-note">☕ {t('login.wakingUp')}</p>}
 
         <div className="switch-mode">
           {isRegister ? (
@@ -84,7 +89,8 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
           )}
         </div>
 
-        {!isRegister && (
+        {/* בענן אין משתמשי דוגמה — מציגים את התיבה רק בהרצה מקומית */}
+        {!isRegister && !API_URL && (
           <div className="demo-box">
             <span>{t('login.demoAccounts')}</span>
             <button onClick={() => fillDemo('admin', 'admin123')}>👑 admin / admin123</button>

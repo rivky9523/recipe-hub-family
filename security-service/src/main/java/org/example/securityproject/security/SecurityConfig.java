@@ -26,9 +26,14 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
+    private final List<String> extraOrigins;
 
-    public SecurityConfig(JwtFilter jwtFilter) {
+    public SecurityConfig(JwtFilter jwtFilter,
+                          @org.springframework.beans.factory.annotation.Value("${app.allowed-origins:}") String allowedOrigins) {
         this.jwtFilter = jwtFilter;
+        // כתובות נוספות שמהן מותר לקרוא ל-API (למשל כתובת האתר בענן), מופרדות בפסיק
+        this.extraOrigins = java.util.Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).toList();
     }
 
     @Bean
@@ -51,11 +56,13 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         // origins של ה-frontend בפיתוח (Vite) ובהרצה דרך nginx
-        config.setAllowedOrigins(List.of(
+        List<String> origins = new java.util.ArrayList<>(List.of(
                 "http://localhost:5173",
                 "http://localhost:3000",
                 "http://localhost"
         ));
+        origins.addAll(extraOrigins);
+        config.setAllowedOrigins(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

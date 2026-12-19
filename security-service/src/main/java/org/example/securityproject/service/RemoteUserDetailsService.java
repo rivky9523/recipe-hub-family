@@ -2,7 +2,7 @@ package org.example.securityproject.service;
 
 import org.example.securityproject.dto.UserAuthDto;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import org.example.securityproject.config.JpaServiceClient;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -19,8 +19,11 @@ public class RemoteUserDetailsService implements UserDetailsService {
     private  WebClient webClient;
 
     // ה-URL נלקח מתוך application.yml (למשל: http://jpa-service:8082)
-    public RemoteUserDetailsService(@Value("${app.jpa-service.url}") String jpaServiceUrl) {
-        this.webClient = WebClient.builder().baseUrl(jpaServiceUrl).build();
+    public RemoteUserDetailsService(JpaServiceClient jpa) {
+        this.webClient = WebClient.builder()
+                .baseUrl(jpa.baseUrl())
+                .defaultHeaders(jpa::addAuth)
+                .build();
     }
 
     @Override

@@ -4,7 +4,9 @@ import org.example.securityproject.dto.UserLoginDto;
 import org.example.securityproject.jwt.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.example.securityproject.config.JpaServiceClient;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -31,14 +33,14 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String jpaServiceUrl;
+    private final JpaServiceClient jpa;
 
     public AuthController(AuthenticationManager authenticationManager,
                           JwtUtil jwtUtil,
-                          @Value("${app.jpa-service.url}") String jpaServiceUrl) {
+                          JpaServiceClient jpa) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
-        this.jpaServiceUrl = jpaServiceUrl;
+        this.jpa = jpa;
     }
 
     @PostMapping("/login")
@@ -63,7 +65,9 @@ public class AuthController {
                 "roles", List.of("ROLE_USER"));
         try {
             // יצירת המשתמש ב-jpa-service (שם מתבצעת ההצפנה והשמירה)
-            restTemplate.postForEntity(jpaServiceUrl + "/internal/users", body, Void.class);
+            HttpHeaders headers = new HttpHeaders();
+            jpa.addAuth(headers);
+            restTemplate.postForEntity(jpa.baseUrl() + "/internal/users", new HttpEntity<>(body, headers), Void.class);
         } catch (HttpClientErrorException.Conflict e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already taken");
         } catch (HttpClientErrorException.BadRequest e) {
