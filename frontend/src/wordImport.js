@@ -163,8 +163,17 @@ export function splitRecipeBlocks(blocks) {
       if (b.sep) chunks.push([])
       else chunks[chunks.length - 1].push(b)
     }
+    // מתכון שנמשך על שני עמודים (מעבר עמוד באמצע המתכון): אם בקובץ יש כותרות "מצרכים",
+    // חלק בלי כותרת כזו הוא המשך של המתכון הקודם ולא מתכון חדש
+    const parts = chunks.filter((c) => c.length)
+    const hasIng = (c) => c.some((b) => isIngredientsHeader(b.text))
+    const merged = []
+    for (const c of parts) {
+      if (merged.length && parts.some(hasIng) && !hasIng(c)) merged[merged.length - 1].push(...c)
+      else merged.push([...c])
+    }
     // בתוך כל חלק אפשר שיהיו עוד כמה מתכונים בלי הפרדה ― בודקים גם אותו
-    return chunks.filter(hasContent).flatMap(splitByIngredients)
+    return merged.filter(hasContent).flatMap(splitByIngredients)
   }
   return splitByIngredients(items)
 }
