@@ -1,5 +1,6 @@
 package com.yr.recipemanager.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,6 +21,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Recipe {
+
+    public static final String STATUS_PENDING = "PENDING";
+    public static final String STATUS_APPROVED = "APPROVED";
+    public static final String STATUS_REJECTED = "REJECTED";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -50,6 +55,11 @@ public class Recipe {
     @Size(max = 100, message = "Source must be at most 100 characters")
     private String source;
 
+    // סטטוס פרסום: PENDING (ממתין לאישור), APPROVED (מפורסם לכולם), REJECTED (נדחה).
+    // נקבע רק בשרת — הלקוח לא יכול לשנות אותו. null (מתכונים ישנים) = מאושר.
+    @Column(length = 20)
+    private String status;
+
     // שם המשתמש המחובר שיצר את המתכון (מגיע מה-JWT דרך ה-gateway)
     private String owner;
 
@@ -65,4 +75,9 @@ public class Recipe {
 
     @Transient
     private int myRating;
+
+    @JsonIgnore
+    public boolean isApproved() {
+        return status == null || STATUS_APPROVED.equals(status);
+    }
 }

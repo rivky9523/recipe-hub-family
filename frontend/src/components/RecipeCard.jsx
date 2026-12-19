@@ -2,6 +2,7 @@ import { useState } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
 import { categoryColor } from '../categories'
+import { isPending, isRejected } from '../recipeRules'
 
 
 // תמונת אוכל אוטומטית לפי הקטגוריה (כשאין תמונה משלך / כשהיא נשברת)
@@ -46,6 +47,8 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, m
         >
           {recipe.favorite ? '❤️' : '🤍'}
         </button>
+        {isPending(recipe) && <span className="status-badge pending">⏳ {t('status.pending')}</span>}
+        {isRejected(recipe) && <span className="status-badge rejected">❌ {t('status.rejected')}</span>}
         <div className="card-media-meta">
           {recipe.category && (
             <span className="cat-badge" style={{ background: color }}>{t(`cat.${recipe.category}`)}</span>

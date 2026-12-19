@@ -10,6 +10,7 @@ import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
 import { parseWordFile } from '../wordImport'
 import { allCategories } from '../categories'
+import { serverProblem, isPending } from '../recipeRules'
 
 const PAGE_SIZE = 9
 
@@ -37,6 +38,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   const [favOnly, setFavOnly] = useState(false)
   const [mineOnly, setMineOnly] = useState(false)
   const [source, setSource] = useState('All') // של מי המתכון
+  const [pendingOnly, setPendingOnly] = useState(false) // ADMIN: רק מתכונים שממתינים לאישור
   const [kitchen, setKitchen] = useState('') // מה יש לי במטבח
   const [page, setPage] = useState(1)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -86,20 +88,22 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         r.description?.toLowerCase().includes(q) ||
         r.ingredients?.toLowerCase().includes(q)
       const matchesSource = source === 'All' || r.source?.trim() === source
+      const matchesPending = !pendingOnly || isPending(r)
       const matchesKitchen = kitchenItems.length === 0 || countKitchenMatches(r, kitchenItems) > 0
-      return matchesCat && matchesFav && matchesMine && matchesText && matchesSource && matchesKitchen
+      return matchesCat && matchesFav && matchesMine && matchesText && matchesSource && matchesKitchen && matchesPending
     })
     // במצב "מה יש לי במטבח" — המתכונים שמשתמשים בהכי הרבה מהמצרכים שלי קודם
     if (kitchenItems.length) {
       list.sort((a, b) => countKitchenMatches(b, kitchenItems) - countKitchenMatches(a, kitchenItems))
     }
     return list
-  }, [recipes, search, category, favOnly, mineOnly, user.username, source, kitchenItems])
+  }, [recipes, search, category, favOnly, mineOnly, user.username, source, kitchenItems, pendingOnly])
 
   // עימוד
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-  useEffect(() => { setPage(1) }, [search, category, favOnly, mineOnly, source, kitchen])
+  useEffect(() => { setPage(1) }, [search, category, favOnly, mineOnly, source, kitchen, pendingOnly])
+  const pendingCount = useMemo(() => recipes.filter(isPending).length, [recipes])
   useEffect(() => { if (page > pageCount) setPage(pageCount) }, [page, pageCount])
 
   const stats = useMemo(() => ({
@@ -136,13 +140,26 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     try {
       if (data.id) {
         await recipesApi.update(data.id, data)
-        showToast(t('toast.recipeUpdated'), 'success')
+        showToast(t(user.isAdmin ? 'toast.recipeUpdated' : 'toast.sentForApproval'), 'success')
       } else {
         await recipesApi.create(data)
-        showToast(t('toast.recipeCreated'), 'success')
+        showToast(t(user.isAdmin ? 'toast.recipeCreated' : 'toast.sentForApproval'), 'success')
       }
       setEditing(null)
       load()
+    } catch (err) {
+      const problem = serverProblem(err)
+      showToast(problem ? t(problem) : t('toast.saveFailed'), 'error')
+    }
+  }
+
+  // ADMIN: אישור / דחייה של מתכון שממתין
+  const handleStatus = async (recipe, approve) => {
+    try {
+      if (approve) await recipesApi.approve(recipe.id)
+      else await recipesApi.reject(recipe.id)
+      showToast(t(approve ? 'toast.approved' : 'toast.rejected', { title: recipe.title }), 'success')
+      await load()
     } catch {
       showToast(t('toast.saveFailed'), 'error')
     }
@@ -163,11 +180,13 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         return
       }
       const saved = await recipesApi.create(data)
-      showToast(t('toast.importSuccess', { title: saved.title, category: t(`cat.${saved.category}`) }), 'success')
+      showToast(t('toast.importSuccess', { title: saved.title, category: t(`cat.${saved.category}`) })
+        + (user.isAdmin ? '' : ` — ${t('toast.sentForApproval')}`), 'success')
       await load()
       setViewingId(saved.id)
-    } catch {
-      showToast(t('toast.saveFailed'), 'error')
+    } catch (err) {
+      const problem = serverProblem(err)
+      showToast(problem ? `${t('toast.importIncomplete')} ${t(problem)}` : t('toast.saveFailed'), 'error')
     } finally {
       setImporting(false)
     }
@@ -236,6 +255,14 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
+            )}
+            {user.isAdmin && pendingCount > 0 && (
+              <button
+                className={`btn-toggle pending-toggle ${pendingOnly ? 'active' : ''}`}
+                onClick={() => setPendingOnly((v) => !v)}
+              >
+                ⏳ {t('filter.pending', { n: pendingCount })}
+              </button>
             )}
             <button
               className={`btn-toggle ${favOnly ? 'active' : ''}`}
@@ -340,6 +367,9 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         <RecipeDetailModal
           recipe={viewing}
           canModify={canModify(viewing)}
+          isAdmin={user.isAdmin}
+          onApprove={(r) => handleStatus(r, true)}
+          onReject={(r) => handleStatus(r, false)}
           onClose={() => setViewingId(null)}
           onEdit={(r) => { setViewingId(null); setEditing(r) }}
           onDelete={(r) => { setViewingId(null); handleDelete(r) }}
@@ -353,6 +383,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         <RecipeFormModal
           recipe={editing}
           categories={formCategories}
+          isAdmin={user.isAdmin}
           onSave={handleSave}
           onClose={() => setEditing(null)}
         />

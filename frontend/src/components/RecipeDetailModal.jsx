@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
 import { categoryColor } from '../categories'
+import { isPending, isRejected } from '../recipeRules'
 
 
 function foodFallback(recipe) {
@@ -9,7 +10,7 @@ function foodFallback(recipe) {
   return `https://loremflickr.com/640/360/food,${tag}?lock=${recipe.id || 1}`
 }
 
-export default function RecipeDetailModal({ recipe, canModify, onClose, onEdit, onDelete, onToggleFavorite, onRate, onPrint }) {
+export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprove, onReject, onClose, onEdit, onDelete, onToggleFavorite, onRate, onPrint }) {
   const { t } = useLang()
   const color = categoryColor(recipe.category)
   const fallback = foodFallback(recipe)
@@ -60,6 +61,21 @@ export default function RecipeDetailModal({ recipe, canModify, onClose, onEdit, 
             <span className="owner">{t('card.by', { owner: recipe.owner || '—' })}</span>
           </div>
 
+          {(isPending(recipe) || isRejected(recipe)) && (
+            <div className={`status-box ${isPending(recipe) ? 'pending' : 'rejected'}`}>
+              <span>
+                {isPending(recipe) ? `⏳ ${t('status.pendingLong')}` : `❌ ${t('status.rejectedLong')}`}
+              </span>
+              {isAdmin && (
+                <span className="status-actions">
+                  <button className="btn-approve" onClick={() => onApprove(recipe)}>✅ {t('status.approve')}</button>
+                  {isPending(recipe) && (
+                    <button className="btn-ghost danger" onClick={() => onReject(recipe)}>❌ {t('status.reject')}</button>
+                  )}
+                </span>
+              )}
+            </div>
+          )}
           {recipe.source && <p className="card-source">📖 {t('card.source', { source: recipe.source })}</p>}
           {recipe.description && <p className="detail-desc">{recipe.description}</p>}
 

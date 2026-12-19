@@ -51,15 +51,36 @@ public class RecipeController {
     }
 
     @GetMapping("/{id}")
-    public Recipe getById(@PathVariable Long id) {
-        return recipeService.getRecipeById(id);
+    public Recipe getById(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-User-Name", required = false) String username) {
+        return recipeService.getVisibleRecipe(id, role, username);
     }
 
     @PostMapping
     public Recipe create(
             @Valid @RequestBody Recipe recipe,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-User-Name", required = false) String username) {
-        return recipeService.createRecipe(recipe, username);
+        return recipeService.createRecipe(recipe, role, username);
+    }
+
+    // אישור / דחייה של מתכון — ADMIN בלבד
+    @PutMapping("/{id}/approve")
+    public Recipe approve(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-User-Name", required = false) String username) {
+        return recipeService.setStatus(id, Recipe.STATUS_APPROVED, role, username);
+    }
+
+    @PutMapping("/{id}/reject")
+    public Recipe reject(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-User-Name", required = false) String username) {
+        return recipeService.setStatus(id, Recipe.STATUS_REJECTED, role, username);
     }
 
     @PutMapping("/{id}")

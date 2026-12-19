@@ -66,6 +66,17 @@ public class RecipeGatewayController {
         return forward(HttpMethod.DELETE, "/api/recipes/" + id, null, auth);
     }
 
+    // אישור / דחייה (ההרשאה — ADMIN בלבד — נבדקת ב-jpa-service לפי X-User-Role מה-JWT)
+    @PutMapping("/{id}/approve")
+    public ResponseEntity<byte[]> approve(@PathVariable Long id, Authentication auth) {
+        return forward(HttpMethod.PUT, "/api/recipes/" + id + "/approve", null, auth);
+    }
+
+    @PutMapping("/{id}/reject")
+    public ResponseEntity<byte[]> reject(@PathVariable Long id, Authentication auth) {
+        return forward(HttpMethod.PUT, "/api/recipes/" + id + "/reject", null, auth);
+    }
+
     @PostMapping("/{id}/favorite")
     public ResponseEntity<byte[]> addFavorite(@PathVariable Long id, Authentication auth) {
         return forward(HttpMethod.POST, "/api/recipes/" + id + "/favorite", null, auth);
