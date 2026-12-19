@@ -1,4 +1,5 @@
 import { LANGUAGES } from './i18n.jsx'
+import { imageSrc } from './imageTools'
 
 // פותח חלון הדפסה נקי למתכון (מתורגם). מהדיאלוג אפשר "Save as PDF".
 function esc(s) {
@@ -40,7 +41,7 @@ export function printRecipe(recipe, t, lang = 'en') {
     ${time ? `⏱ ${esc(time)} · ` : ''}${esc(stars)} · ${esc(by)}
   </div>
   ${recipe.source ? `<p><strong>📖 ${esc(t('card.source', { source: recipe.source }))}</strong></p>` : ''}
-  ${recipe.imageUrl ? `<img src="${esc(recipe.imageUrl)}" alt="">` : ''}
+  ${imageSrc(recipe) ? `<img src="${esc(new URL(imageSrc(recipe), window.location.href).href)}" alt="">` : ''}
   ${recipe.description ? `<p>${esc(recipe.description)}</p>` : ''}
   ${recipe.ingredients ? `<h2>${esc(t('card.ingredients'))}</h2><p>${esc(recipe.ingredients)}</p>` : ''}
   ${recipe.instructions ? `<h2>${esc(t('card.instructions'))}</h2><p>${esc(recipe.instructions)}</p>` : ''}

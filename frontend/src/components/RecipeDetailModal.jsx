@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
+import { imageSrc } from '../imageTools'
 import { categoryColor } from '../categories'
 import { isPending, isRejected } from '../recipeRules'
 
@@ -14,8 +15,11 @@ export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprov
   const { t } = useLang()
   const color = categoryColor(recipe.category)
   const fallback = foodFallback(recipe)
-  const [src, setSrc] = useState(recipe.imageUrl || fallback)
+  const [src, setSrc] = useState(imageSrc(recipe) || fallback)
   const [failed, setFailed] = useState(false)
+  // מתכון שקיבל תמונה חדשה — מציגים אותה מיד
+  const currentSrc = imageSrc(recipe) || fallback
+  useEffect(() => { setSrc(currentSrc); setFailed(false) }, [currentSrc])
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }

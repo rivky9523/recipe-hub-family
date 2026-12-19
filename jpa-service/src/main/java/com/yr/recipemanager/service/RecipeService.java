@@ -61,6 +61,7 @@ public class RecipeService {
     public Recipe createRecipe(Recipe recipe, String role, String owner) {
         recipe.setId(null);
         recipe.setOwner(owner);
+        recipe.setImageVersion(null); // נקבע רק בהעלאת תמונה
         recipe.setStatus(isAdmin(role) ? Recipe.STATUS_APPROVED : Recipe.STATUS_PENDING);
         Recipe saved = recipeRepository.save(recipe);
         log.info("User '{}' created recipe id {}", owner, saved.getId());
@@ -78,10 +79,7 @@ public class RecipeService {
         existing.setPrepTimeMinutes(updated.getPrepTimeMinutes());
         existing.setImageUrl(updated.getImageUrl());
         existing.setSource(updated.getSource());
-        // עריכה של משתמש רגיל חוזרת לאישור — כדי שאי אפשר יהיה לשנות מתכון מאושר לתוכן אחר
-        if (!isAdmin(role)) {
-            existing.setStatus(Recipe.STATUS_PENDING);
-        }
+        markEditedBy(existing, role);
         Recipe saved = recipeRepository.save(existing);
         log.info("User '{}' updated recipe id {}", username, id);
         return saved;
@@ -104,6 +102,17 @@ public class RecipeService {
         Recipe saved = recipeRepository.save(recipe);
         log.info("Admin '{}' set recipe id {} to {}", username, id, status);
         return saved;
+    }
+
+    /** עריכה של משתמש רגיל (כולל החלפת תמונה) חוזרת לאישור — כדי שאי אפשר יהיה לשנות מתכון מאושר לתוכן אחר. */
+    public void markEditedBy(Recipe recipe, String role) {
+        if (!isAdmin(role)) {
+            recipe.setStatus(Recipe.STATUS_PENDING);
+        }
+    }
+
+    public void requireCanModify(Recipe recipe, String role, String username) {
+        requireOwnerOrAdmin(recipe, role, username);
     }
 
     private void requireOwnerOrAdmin(Recipe recipe, String role, String username) {

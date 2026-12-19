@@ -4,6 +4,12 @@ import com.yr.recipemanager.dto.RatingRequest;
 import com.yr.recipemanager.entity.Recipe;
 import com.yr.recipemanager.service.FavoriteService;
 import com.yr.recipemanager.service.RatingService;
+import com.yr.recipemanager.service.RecipeImageService;
+import com.yr.recipemanager.entity.RecipeImage;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import java.time.Duration;
 import com.yr.recipemanager.service.RecipeService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,13 +36,45 @@ public class RecipeController {
     private final RecipeService recipeService;
     private final FavoriteService favoriteService;
     private final RatingService ratingService;
+    private final RecipeImageService imageService;
 
     public RecipeController(RecipeService recipeService,
                             FavoriteService favoriteService,
-                            RatingService ratingService) {
+                            RatingService ratingService,
+                            RecipeImageService imageService) {
         this.recipeService = recipeService;
         this.favoriteService = favoriteService;
         this.ratingService = ratingService;
+        this.imageService = imageService;
+    }
+
+    // ───── תמונת מתכון ─────
+    // הכתובת כוללת ?v=<גרסה>, ולכן אפשר לשמור את התמונה בזיכרון הדפדפן לזמן רב
+    @GetMapping("/{id}/image")
+    public ResponseEntity<byte[]> getImage(@PathVariable Long id) {
+        RecipeImage image = imageService.getImage(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(image.getContentType()))
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+                .body(image.getData());
+    }
+
+    @PutMapping(value = "/{id}/image", consumes = {"image/jpeg", "image/png", "image/webp"})
+    public Recipe uploadImage(
+            @PathVariable Long id,
+            @RequestBody byte[] data,
+            @RequestHeader(value = "Content-Type", required = false) String contentType,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-User-Name", required = false) String username) {
+        return imageService.saveImage(id, data, contentType, role, username);
+    }
+
+    @DeleteMapping("/{id}/image")
+    public Recipe deleteImage(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
+            @RequestHeader(value = "X-User-Name", required = false) String username) {
+        return imageService.deleteImage(id, role, username);
     }
 
     @GetMapping
@@ -98,6 +136,7 @@ public class RecipeController {
             @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-User-Name", required = false) String username) {
         recipeService.deleteRecipe(id, role, username);
+        imageService.deleteForRecipe(id);
         return "Recipe " + id + " deleted.";
     }
 

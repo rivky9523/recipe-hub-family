@@ -1,5 +1,6 @@
 import { LANGUAGES } from './i18n.jsx'
 import { BUILTIN_CATEGORIES } from './categories'
+import { imageSrc } from './imageTools'
 
 // חוברת מתכונים להדפסה / שמירה כ-PDF: עמוד שער, תוכן עניינים לפי קטגוריות,
 // וכל מתכון בעמוד משלו.
@@ -63,7 +64,7 @@ export function printBooklet(recipes, t, lang, bookTitle) {
         ${r.source ? `<span>📖 ${esc(t('card.source', { source: r.source }))}</span>` : ''}
         ${time ? `<span>${time}</span>` : ''}
       </div>
-      ${r.imageUrl ? `<img src="${esc(r.imageUrl)}" alt="" onerror="this.remove()">` : ''}
+      ${imageSrc(r) ? `<img src="${esc(new URL(imageSrc(r), window.location.href).href)}" alt="" onerror="this.remove()">` : ''}
       ${r.description ? `<p class="desc">${esc(r.description)}</p>` : ''}
       <div class="cols">
         ${r.ingredients ? `<div class="ing"><h4>${esc(t('card.ingredients'))}</h4><p>${esc(r.ingredients)}</p></div>` : ''}

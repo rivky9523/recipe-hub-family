@@ -59,6 +59,13 @@ public class GlobalExceptionHandler {
         return build(status, ex.getReason(), request);
     }
 
+    // סוג קובץ לא נתמך (למשל PDF במקום תמונה) — 415 ולא שגיאה כללית
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleUnsupportedType(Exception ex, HttpServletRequest request) {
+        log.warn("Unsupported media type at {}: {}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported file type", request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex,
                                                        HttpServletRequest request) {

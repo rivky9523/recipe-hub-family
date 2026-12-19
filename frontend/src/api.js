@@ -47,6 +47,9 @@ export const recipesApi = {
   remove: (id) => api.delete(`/api/recipes/${id}`).then((r) => r.data),
   favorite: (id) => api.post(`/api/recipes/${id}/favorite`).then((r) => r.data),
   unfavorite: (id) => api.delete(`/api/recipes/${id}/favorite`).then((r) => r.data),
+  uploadImage: (id, blob) =>
+    api.put(`/api/recipes/${id}/image`, blob, { headers: { 'Content-Type': blob.type || 'image/jpeg' } }).then((r) => r.data),
+  removeImage: (id) => api.delete(`/api/recipes/${id}/image`).then((r) => r.data),
   approve: (id) => api.put(`/api/recipes/${id}/approve`).then((r) => r.data),
   reject: (id) => api.put(`/api/recipes/${id}/reject`).then((r) => r.data),
   rate: (id, stars) => api.post(`/api/recipes/${id}/rating`, { stars }).then((r) => r.data),

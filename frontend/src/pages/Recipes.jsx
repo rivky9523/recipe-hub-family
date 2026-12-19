@@ -148,20 +148,26 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     }
   }
 
-  const handleSave = async (data) => {
+  const handleSave = async (data, { imageFile, removeImage } = {}) => {
+    let saved
     try {
-      if (data.id) {
-        await recipesApi.update(data.id, data)
-        showToast(t(user.isAdmin ? 'toast.recipeUpdated' : 'toast.sentForApproval'), 'success')
-      } else {
-        await recipesApi.create(data)
-        showToast(t(user.isAdmin ? 'toast.recipeCreated' : 'toast.sentForApproval'), 'success')
-      }
-      setEditing(null)
-      load()
+      saved = data.id ? await recipesApi.update(data.id, data) : await recipesApi.create(data)
     } catch {
       showToast(t('toast.saveFailed'), 'error')
+      return
     }
+    // אחרי שהמתכון נשמר (ויש לו מזהה) — מעלים / מסירים את התמונה
+    let imageFailed = false
+    try {
+      if (imageFile) await recipesApi.uploadImage(saved.id, imageFile)
+      else if (removeImage) await recipesApi.removeImage(saved.id)
+    } catch {
+      imageFailed = true
+    }
+    if (imageFailed) showToast(t('toast.imageFailed'), 'error')
+    else showToast(t(user.isAdmin ? (data.id ? 'toast.recipeUpdated' : 'toast.recipeCreated') : 'toast.sentForApproval'), 'success')
+    setEditing(null)
+    load()
   }
 
   // ADMIN: אישור / דחייה של מתכון שממתין

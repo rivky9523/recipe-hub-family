@@ -51,6 +51,10 @@ public class Recipe {
     @Column(columnDefinition = "TEXT")
     private String imageUrl;
 
+    // גרסת התמונה שהועלתה (RecipeImage). null = אין תמונה מועלית (משתמשים ב-imageUrl אם יש).
+    // נקבע רק בשרת, בזמן העלאה/מחיקה של תמונה.
+    private Long imageVersion;
+
     // של מי המתכון (מקור המתכון, למשל "סבתא רחל") — שונה ממי שהעלה אותו לאתר
     @Size(max = 100, message = "Source must be at most 100 characters")
     private String source;

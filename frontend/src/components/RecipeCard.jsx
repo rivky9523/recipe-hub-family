@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
+import { imageSrc } from '../imageTools'
 import { categoryColor, categoryEmoji } from '../categories'
 import { isPending, isRejected } from '../recipeRules'
 
@@ -15,8 +16,11 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, m
   const { t } = useLang()
   const color = categoryColor(recipe.category)
   const fallback = foodFallback(recipe)
-  const [src, setSrc] = useState(recipe.imageUrl || fallback)
+  const [src, setSrc] = useState(imageSrc(recipe) || fallback)
   const [failed, setFailed] = useState(false)
+  // מתכון שקיבל תמונה חדשה — מציגים אותה מיד
+  const currentSrc = imageSrc(recipe) || fallback
+  useEffect(() => { setSrc(currentSrc); setFailed(false) }, [currentSrc])
 
   const onImgError = () => {
     if (src !== fallback) setSrc(fallback)

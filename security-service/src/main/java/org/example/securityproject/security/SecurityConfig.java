@@ -44,6 +44,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
+                        // תמונות מתכונים מוצגות בתגית <img>, שלא שולחת JWT
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/recipes/*/image").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

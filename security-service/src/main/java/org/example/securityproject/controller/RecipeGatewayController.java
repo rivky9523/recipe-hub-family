@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClientResponseException;
@@ -66,6 +67,37 @@ public class RecipeGatewayController {
         return forward(HttpMethod.DELETE, "/api/recipes/" + id, null, auth);
     }
 
+    // ───── תמונת מתכון ─────
+    // הצגה — פתוחה לכולם (תגית <img> בדפדפן לא שולחת את ה-JWT)
+    @GetMapping("/{id}/image")
+    public ResponseEntity<byte[]> getImage(@PathVariable Long id) {
+        HttpHeaders headers = new HttpHeaders();
+        jpa.addAuth(headers);
+        try {
+            ResponseEntity<byte[]> upstream = restTemplate.exchange(
+                    jpa.baseUrl() + "/api/recipes/" + id + "/image", HttpMethod.GET, new HttpEntity<>(headers), byte[].class);
+            HttpHeaders out = new HttpHeaders();
+            MediaType type = upstream.getHeaders().getContentType();
+            if (type != null) out.setContentType(new MediaType(type.getType(), type.getSubtype()));
+            out.setCacheControl(upstream.getHeaders().getCacheControl());
+            return new ResponseEntity<>(upstream.getBody(), out, upstream.getStatusCode());
+        } catch (RestClientResponseException e) {
+            return ResponseEntity.status(e.getStatusCode()).build();
+        }
+    }
+
+    @PutMapping("/{id}/image")
+    public ResponseEntity<byte[]> uploadImage(@PathVariable Long id, @RequestBody byte[] body,
+                                              @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType,
+                                              Authentication auth) {
+        return forward(HttpMethod.PUT, "/api/recipes/" + id + "/image", body, auth, MediaType.parseMediaType(contentType));
+    }
+
+    @DeleteMapping("/{id}/image")
+    public ResponseEntity<byte[]> deleteImage(@PathVariable Long id, Authentication auth) {
+        return forward(HttpMethod.DELETE, "/api/recipes/" + id + "/image", null, auth);
+    }
+
     // אישור / דחייה (ההרשאה — ADMIN בלבד — נבדקת ב-jpa-service לפי X-User-Role מה-JWT)
     @PutMapping("/{id}/approve")
     public ResponseEntity<byte[]> approve(@PathVariable Long id, Authentication auth) {
@@ -93,8 +125,13 @@ public class RecipeGatewayController {
     }
 
     private ResponseEntity<byte[]> forward(HttpMethod method, String path, byte[] body, Authentication auth) {
+        return forward(method, path, body, auth, MediaType.APPLICATION_JSON);
+    }
+
+    private ResponseEntity<byte[]> forward(HttpMethod method, String path, byte[] body, Authentication auth,
+                                           MediaType bodyType) {
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(bodyType);
         // HTTP headers לא מעבירים בבטחה תווים שאינם ASCII (כמו עברית),
         // לכן מקודדים את שם המשתמש (ה-jpa-service מפענח בחזרה).
         headers.set("X-User-Name", URLEncoder.encode(auth.getName(), StandardCharsets.UTF_8));
