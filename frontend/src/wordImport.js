@@ -136,10 +136,112 @@ export function parseRecipeText(rawText) {
   }
 }
 
+// ---------- כמה מתכונים בקובץ אחד ----------
+
+// שורת הפרדה שכותבים ידנית: --- / *** / ___ / ===
+const SEPARATOR_LINE = /^[-–—_*=~•·]{3,}$/
+const SECTION_HEADERS = [INGREDIENTS_HEADER, INSTRUCTIONS_HEADER, DESCRIPTION_HEADER]
+const isSectionHeader = (text) => text.length < 40 && SECTION_HEADERS.some((re) => re.test(text))
+const isIngredientsHeader = (text) => text.length < 40 && INGREDIENTS_HEADER.test(text)
+
+const hasContent = (chunk) => chunk.filter((b) => b.text).length >= 2
+
+// מחלק את המסמך למתכונים. blocks = [{ text, heading, sep }]
+// 1. אם יש מעברי עמוד או שורות הפרדה (---) ― מחלקים לפיהם.
+// 2. אחרת, אם יש כמה כותרות "מצרכים" ― כל אחת היא מתכון; שם המתכון הוא הכותרת שלפניה.
+// 3. אחרת ― מתכון אחד.
+export function splitRecipeBlocks(blocks) {
+  const items = blocks
+    .map((b) => ({ ...b, text: (b.text || '').trim() }))
+    .map((b) => (SEPARATOR_LINE.test(b.text) ? { text: '', sep: true } : b))
+    .filter((b) => b.sep || b.text)
+
+  // 1. מפרידים מפורשים
+  if (items.some((b) => b.sep)) {
+    const chunks = [[]]
+    for (const b of items) {
+      if (b.sep) chunks.push([])
+      else chunks[chunks.length - 1].push(b)
+    }
+    // בתוך כל חלק אפשר שיהיו עוד כמה מתכונים בלי הפרדה ― בודקים גם אותו
+    return chunks.filter(hasContent).flatMap(splitByIngredients)
+  }
+  return splitByIngredients(items)
+}
+
+function splitByIngredients(lines) {
+  const anchors = lines.map((b, i) => (isIngredientsHeader(b.text) ? i : -1)).filter((i) => i >= 0)
+  if (anchors.length < 2) return hasContent(lines) ? [toText(lines)] : []
+
+  // 2. איפה מתחיל כל מתכון: הולכים אחורה מכותרת "מצרכים" עד שם המתכון
+  const starts = anchors.map((anchor, k) => {
+    const lowest = k === 0 ? 0 : anchors[k - 1] + 1
+    // כותרת מעוצבת (Heading) שאינה כותרת של חלק ― זה כמעט בוודאות שם המתכון
+    for (let i = anchor - 1; i >= lowest; i--) {
+      if (lines[i].heading && !isSectionHeader(lines[i].text) && !/[:：]$/.test(lines[i].text)) return i
+      if (INSTRUCTIONS_HEADER.test(lines[i].text) && lines[i].text.length < 40) break
+    }
+    if (k === 0) return 0 // המתכון הראשון בלי כותרת מעוצבת: מתחילים מתחילת הקובץ, כמו בקובץ של מתכון אחד
+    let i = anchor - 1
+    // מדלגים על שורות כמו "המתכון של:", "קטגוריה:"
+    while (i > lowest && META_LINE.test(lines[i].text)) i--
+    // אם יש כותרת "תיאור" ― השם הוא השורה שלפניה
+    if (i > lowest && DESCRIPTION_HEADER.test(lines[i].text) && lines[i].text.length < 40) i--
+    // שורת תיאור ארוכה, ולפניה שורה קצרה שלא נגמרת בנקודה (כמו שלב הכנה) ― הקצרה היא השם
+    else if (i > lowest && lines[i].text.length > 40 && lines[i - 1].text.length <= 40
+      && !/[.:：!?]$/.test(lines[i - 1].text) && !META_LINE.test(lines[i - 1].text)) i--
+    return Math.max(i, lowest)
+  })
+  const recipes = starts.map((s, k) => lines.slice(s, starts[k + 1] ?? lines.length))
+  return recipes.filter(hasContent).map(toText)
+}
+
+function toText(chunk) {
+  return chunk.map((b) => b.text).join('\n')
+}
+
+// HTML (מ-mammoth) ← רשימת בלוקים. <br> בתוך פסקה הופך לשורה חדשה.
+function htmlToBlocks(html) {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html')
+  doc.querySelectorAll('br').forEach((br) => br.replaceWith('\n'))
+  doc.querySelectorAll('img').forEach((img) => img.remove())
+  const out = []
+  const pushText = (text, heading) =>
+    text.split('\n').forEach((t) => out.push({ text: t, heading }))
+  const walk = (node) => {
+    for (const el of node.children) {
+      const tag = el.tagName
+      if (tag === 'HR') out.push({ text: '', sep: true })
+      else if (/^H[1-6]$/.test(tag)) pushText(el.textContent, /^H[1-3]$/.test(tag))
+      else if (tag === 'P') {
+        // פסקה שכולה מודגשת (Bold) ― כנראה שם של מתכון
+        const bold = [...el.querySelectorAll('strong')].map((b) => b.textContent).join('').trim()
+        pushText(el.textContent, !!bold && bold === el.textContent.trim())
+      }
+      else if (tag === 'LI') {
+        // הטקסט של הפריט עצמו, ואחר כך רשימות פנימיות
+        const own = [...el.childNodes].filter((n) => !(n.tagName === 'UL' || n.tagName === 'OL'))
+          .map((n) => n.textContent).join('')
+        pushText(own, false)
+        el.querySelectorAll(':scope > ul, :scope > ol').forEach(walk)
+      } else if (el.children.length) walk(el)
+      else pushText(el.textContent, false)
+    }
+  }
+  walk(doc.body)
+  return out
+}
+
+// מחזיר מערך של מתכונים (אחד או יותר)
 export async function parseWordFile(file) {
   if (!/\.docx$/i.test(file.name)) throw new Error('format')
   // טעינה עצלה: הספרייה נטענת רק כשמייבאים קובץ
   const mammoth = (await import('mammoth/mammoth.browser.js')).default
-  const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })
-  return parseRecipeText(value)
+  const { value } = await mammoth.convertToHtml(
+    { arrayBuffer: await file.arrayBuffer() },
+    { styleMap: ["br[type='page'] => hr"], convertImage: mammoth.images.imgElement(() => ({ src: '' })) },
+  )
+  const texts = splitRecipeBlocks(htmlToBlocks(value))
+  if (!texts.length) throw new Error('empty')
+  return texts.map(parseRecipeText)
 }

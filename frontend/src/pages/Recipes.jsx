@@ -189,19 +189,33 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     if (!file) return
     setImporting(true)
     try {
-      let data
+      let list
       try {
-        data = await parseWordFile(file)
+        list = await parseWordFile(file) // מתכון אחד או כמה מתכונים מאותו קובץ
       } catch (err) {
         showToast(t(err.message === 'format' ? 'toast.importFormat' : 'toast.importReadFailed'), 'error')
         return
       }
-      const saved = await recipesApi.create(data)
-      showToast(t('toast.importSuccess', { title: saved.title, category: t(`cat.${saved.category}`) })
-        + (user.isAdmin ? '' : ` — ${t('toast.sentForApproval')}`), 'success')
+      const saved = []
+      for (const data of list) {
+        try {
+          saved.push(await recipesApi.create(data))
+        } catch {
+          // ממשיכים לשאר המתכונים; בסוף מדווחים כמה נשמרו
+        }
+      }
+      if (!saved.length) throw new Error('none saved')
+      const pendingNote = user.isAdmin ? '' : ` — ${t('toast.sentForApproval')}`
+      if (list.length === 1) {
+        showToast(t('toast.importSuccess', { title: saved[0].title, category: t(`cat.${saved[0].category}`) })
+          + pendingNote, 'success')
+      } else {
+        showToast(t(saved.length === list.length ? 'toast.importMany' : 'toast.importPartial',
+          { count: saved.length, total: list.length }) + pendingNote, saved.length === list.length ? 'success' : 'error')
+      }
       await load()
-      if (!user.isAdmin) setView('mine') // כדי שהמשתמש יראה את המתכון שלו שממתין לאישור
-      setViewingId(saved.id)
+      if (!user.isAdmin) setView('mine') // כדי שהמשתמש יראה את המתכונים שלו שממתינים לאישור
+      if (saved.length === 1) setViewingId(saved[0].id)
     } catch {
       showToast(t('toast.saveFailed'), 'error')
     } finally {
