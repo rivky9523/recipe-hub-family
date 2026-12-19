@@ -16,7 +16,7 @@ function foodFallback(recipe) {
   return `https://loremflickr.com/400/250/food,${tag}?lock=${recipe.id || 1}`
 }
 
-export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate }) {
+export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, matchCount = 0, kitchenTotal = 0 }) {
   const { t } = useLang()
   const color = CATEGORY_COLORS[recipe.category] || '#6366f1'
   const fallback = foodFallback(recipe)
@@ -70,6 +70,10 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate })
           myRating={recipe.myRating || 0}
           onRate={(stars) => onRate(recipe, stars)}
         />
+        {recipe.source && <p className="card-source">📖 {t('card.source', { source: recipe.source })}</p>}
+        {matchCount > 0 && (
+          <p className="kitchen-match">🧺 {t('card.kitchenMatch', { n: matchCount, total: kitchenTotal })}</p>
+        )}
         {recipe.description && <p className="card-desc">{recipe.description}</p>}
         <div className="card-foot">
           <span className="owner">{t('card.by', { owner: recipe.owner || '—' })}</span>

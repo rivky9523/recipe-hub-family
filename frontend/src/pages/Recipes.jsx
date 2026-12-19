@@ -12,6 +12,21 @@ import { parseWordFile } from '../wordImport'
 
 const PAGE_SIZE = 9
 
+// "מה יש לי במטבח": מפרקים את הרשימה למצרכים, ומורידים סיומת רבים
+// כדי ש"ביצים" ימצא גם "ביצה" ו"עגבניות" ימצא גם "עגבניה".
+function parseKitchen(text) {
+  return text
+    .split(/[,，\n]+/)
+    .map((w) => w.trim().toLowerCase())
+    .filter(Boolean)
+    .map((w) => (w.length > 3 ? w.replace(/(ים|ות|s)$/, '') : w))
+}
+
+function countKitchenMatches(recipe, items) {
+  const text = `${recipe.ingredients || ''} ${recipe.title || ''}`.toLowerCase()
+  return items.filter((w) => text.includes(w)).length
+}
+
 export default function Recipes({ user, onLogout, showToast, theme, onToggleTheme }) {
   const { t, lang } = useLang()
   const [recipes, setRecipes] = useState([])
@@ -20,6 +35,8 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   const [category, setCategory] = useState('All')
   const [favOnly, setFavOnly] = useState(false)
   const [mineOnly, setMineOnly] = useState(false)
+  const [source, setSource] = useState('All') // של מי המתכון
+  const [kitchen, setKitchen] = useState('') // מה יש לי במטבח
   const [page, setPage] = useState(1)
   const [profileOpen, setProfileOpen] = useState(false)
   const [editing, setEditing] = useState(null) // recipe object, or {} for new, or null = closed
@@ -51,9 +68,16 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     return ['All', ...Array.from(set).sort()]
   }, [recipes])
 
+  const sources = useMemo(() => {
+    const set = new Set(recipes.map((r) => r.source?.trim()).filter(Boolean))
+    return Array.from(set).sort((a, b) => a.localeCompare(b, lang))
+  }, [recipes, lang])
+
+  const kitchenItems = useMemo(() => parseKitchen(kitchen), [kitchen])
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return recipes.filter((r) => {
+    const list = recipes.filter((r) => {
       const matchesCat = category === 'All' || r.category === category
       const matchesFav = !favOnly || r.favorite
       const matchesMine = !mineOnly || r.owner === user.username
@@ -62,14 +86,21 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         r.title?.toLowerCase().includes(q) ||
         r.description?.toLowerCase().includes(q) ||
         r.ingredients?.toLowerCase().includes(q)
-      return matchesCat && matchesFav && matchesMine && matchesText
+      const matchesSource = source === 'All' || r.source?.trim() === source
+      const matchesKitchen = kitchenItems.length === 0 || countKitchenMatches(r, kitchenItems) > 0
+      return matchesCat && matchesFav && matchesMine && matchesText && matchesSource && matchesKitchen
     })
-  }, [recipes, search, category, favOnly, mineOnly, user.username])
+    // במצב "מה יש לי במטבח" — המתכונים שמשתמשים בהכי הרבה מהמצרכים שלי קודם
+    if (kitchenItems.length) {
+      list.sort((a, b) => countKitchenMatches(b, kitchenItems) - countKitchenMatches(a, kitchenItems))
+    }
+    return list
+  }, [recipes, search, category, favOnly, mineOnly, user.username, source, kitchenItems])
 
   // עימוד
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-  useEffect(() => { setPage(1) }, [search, category, favOnly, mineOnly])
+  useEffect(() => { setPage(1) }, [search, category, favOnly, mineOnly, source, kitchen])
   useEffect(() => { if (page > pageCount) setPage(pageCount) }, [page, pageCount])
 
   const stats = useMemo(() => ({
@@ -199,6 +230,14 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
                 <option key={c} value={c}>{catLabel(c)}</option>
               ))}
             </select>
+            {sources.length > 0 && (
+              <select value={source} onChange={(e) => setSource(e.target.value)} title={t('filter.source')}>
+                <option value="All">📖 {t('filter.allSources')}</option>
+                {sources.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            )}
             <button
               className={`btn-toggle ${favOnly ? 'active' : ''}`}
               onClick={() => setFavOnly((v) => !v)}
@@ -234,6 +273,19 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           </div>
         </div>
 
+        <div className="kitchen-bar">
+          <label htmlFor="kitchen">🧺 {t('kitchen.label')}</label>
+          <input
+            id="kitchen"
+            value={kitchen}
+            onChange={(e) => setKitchen(e.target.value)}
+            placeholder={t('kitchen.placeholder')}
+          />
+          {kitchen && (
+            <button className="btn-ghost" onClick={() => setKitchen('')}>{t('kitchen.clear')}</button>
+          )}
+        </div>
+
         {loading ? (
           <div className="state">{t('state.loading')}</div>
         ) : filtered.length === 0 ? (
@@ -254,6 +306,8 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
                   onView={() => setViewingId(r.id)}
                   onToggleFavorite={toggleFavorite}
                   onRate={handleRate}
+                  matchCount={kitchenItems.length ? countKitchenMatches(r, kitchenItems) : 0}
+                  kitchenTotal={kitchenItems.length}
                 />
               ))}
             </div>

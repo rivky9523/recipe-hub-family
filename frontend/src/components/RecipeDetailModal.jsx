@@ -63,6 +63,7 @@ export default function RecipeDetailModal({ recipe, canModify, onClose, onEdit, 
             <span className="owner">{t('card.by', { owner: recipe.owner || '—' })}</span>
           </div>
 
+          {recipe.source && <p className="card-source">📖 {t('card.source', { source: recipe.source })}</p>}
           {recipe.description && <p className="detail-desc">{recipe.description}</p>}
 
           {recipe.ingredients && (

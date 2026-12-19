@@ -17,6 +17,7 @@ export default function RecipeFormModal({ recipe, onSave, onClose }) {
   const [form, setForm] = useState({
     title: recipe.title || '',
     description: recipe.description || '',
+    source: recipe.source || '',
     ingredients: recipe.ingredients || '',
     instructions: recipe.instructions || '',
     category: recipe.category || 'Other',
@@ -50,6 +51,9 @@ export default function RecipeFormModal({ recipe, onSave, onClose }) {
 
           <label>{t('form.description')}</label>
           <input value={form.description} onChange={set('description')} placeholder={t('form.descPlaceholder')} />
+
+          <label>{t('form.source')}</label>
+          <input value={form.source} onChange={set('source')} maxLength={100} placeholder={t('form.sourcePlaceholder')} />
 
           <label>{t('form.imageUrl')}</label>
           <input value={form.imageUrl} onChange={set('imageUrl')} placeholder={t('form.imagePlaceholder')} />

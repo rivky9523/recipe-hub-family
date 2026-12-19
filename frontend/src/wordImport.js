@@ -6,7 +6,7 @@ const INGREDIENTS_HEADER = /^(ה?מצרכים|ה?רכיבים|חומרים|ingre
 const INSTRUCTIONS_HEADER =
   /^(אופן\s*ה?הכנה|הוראות(\s*ה?הכנה)?|שלבי\s*ה?הכנה|ה?הכנה|instructions|directions|method|preparation)(?=$|[\s:：\-–.])/i
 const DESCRIPTION_HEADER = /^(תיאור|הקדמה|description)(?=$|[\s:：\-–.])/i
-const META_LINE = /^(קטגוריה|category|זמן\s*הכנה|זמן|prep\s*time|time|מנות|כמות|servings)\s*[:：]/i
+const META_LINE = /^(ה?מתכון\s+של|של\s+מי(\s+המתכון)?|מקור(\s+המתכון)?|מאת|recipe\s+(of|by|from)|source|קטגוריה|category|זמן\s*הכנה|זמן|prep\s*time|time|מנות|כמות|servings)\s*[:：]/i
 
 // מילות מפתח לכל קטגוריה (הערכים תואמים לקטגוריות של האתר)
 const CATEGORY_KEYWORDS = {
@@ -87,12 +87,15 @@ export function parseRecipeText(rawText) {
   const sections = { description: [], ingredients: [], instructions: [] }
   let current = 'description'
   let explicitCategory = null
+  let source = ''
 
   for (let line of lines.slice(1)) {
     if (META_LINE.test(line)) {
       const [key, ...rest] = line.split(/[:：]/)
       const value = rest.join(':').trim()
-      if (/קטגוריה|category/i.test(key)) {
+      if (/של|מקור|מאת|recipe|source/i.test(key)) {
+        source = value.slice(0, 100)
+      } else if (/קטגוריה|category/i.test(key)) {
         const en = VALID_CATEGORIES.find((c) => c.toLowerCase() === value.toLowerCase())
         explicitCategory = en || HEBREW_CATEGORY[value] || null
       }
@@ -124,6 +127,7 @@ export function parseRecipeText(rawText) {
     description: sections.description.join('\n'),
     ingredients: sections.ingredients.join('\n'),
     instructions: sections.instructions.join('\n'),
+    source,
     category: explicitCategory || detectCategory(title, text),
     prepTimeMinutes: detectPrepTime(lines),
     imageUrl: '',

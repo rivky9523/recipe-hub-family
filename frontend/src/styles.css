@@ -332,3 +332,14 @@ input:focus, select:focus, textarea:focus {
 .toast-error { background: #dc2626; }
 .toast-info { background: #334155; }
 @keyframes slideIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* של מי המתכון + מה יש לי במטבח */
+.card-source { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--brand); }
+.kitchen-match { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: #16a34a; }
+.kitchen-bar {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 18px;
+}
+.kitchen-bar label { font-weight: 600; white-space: nowrap; margin: 0; }
+.kitchen-bar input { flex: 1; min-width: 200px; }

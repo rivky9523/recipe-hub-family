@@ -39,6 +39,7 @@ export function printRecipe(recipe, t, lang = 'en') {
     ${cat ? `<span class="badge">${esc(cat)}</span>` : ''}
     ${time ? `⏱ ${esc(time)} · ` : ''}${esc(stars)} · ${esc(by)}
   </div>
+  ${recipe.source ? `<p><strong>📖 ${esc(t('card.source', { source: recipe.source }))}</strong></p>` : ''}
   ${recipe.imageUrl ? `<img src="${esc(recipe.imageUrl)}" alt="">` : ''}
   ${recipe.description ? `<p>${esc(recipe.description)}</p>` : ''}
   ${recipe.ingredients ? `<h2>${esc(t('card.ingredients'))}</h2><p>${esc(recipe.ingredients)}</p>` : ''}

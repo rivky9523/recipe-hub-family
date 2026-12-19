@@ -58,6 +58,7 @@ public class RecipeService {
         existing.setCategory(updated.getCategory());
         existing.setPrepTimeMinutes(updated.getPrepTimeMinutes());
         existing.setImageUrl(updated.getImageUrl());
+        existing.setSource(updated.getSource());
         Recipe saved = recipeRepository.save(existing);
         log.info("User '{}' updated recipe id {}", username, id);
         return saved;

@@ -46,6 +46,10 @@ public class Recipe {
     @Column(columnDefinition = "TEXT")
     private String imageUrl;
 
+    // של מי המתכון (מקור המתכון, למשל "סבתא רחל") — שונה ממי שהעלה אותו לאתר
+    @Size(max = 100, message = "Source must be at most 100 characters")
+    private String source;
+
     // שם המשתמש המחובר שיצר את המתכון (מגיע מה-JWT דרך ה-gateway)
     private String owner;
 
