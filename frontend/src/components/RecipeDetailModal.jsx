@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
+import { categoryColor } from '../categories'
 
-const CATEGORY_COLORS = {
-  Breakfast: '#f59e0b', Dinner: '#ef4444', Lunch: '#10b981',
-  Salad: '#22c55e', Dessert: '#ec4899',
-}
 
 function foodFallback(recipe) {
   const tag = encodeURIComponent((recipe.category || 'food').toLowerCase())
@@ -14,7 +11,7 @@ function foodFallback(recipe) {
 
 export default function RecipeDetailModal({ recipe, canModify, onClose, onEdit, onDelete, onToggleFavorite, onRate, onPrint }) {
   const { t } = useLang()
-  const color = CATEGORY_COLORS[recipe.category] || '#6366f1'
+  const color = categoryColor(recipe.category)
   const fallback = foodFallback(recipe)
   const [src, setSrc] = useState(recipe.imageUrl || fallback)
   const [failed, setFailed] = useState(false)

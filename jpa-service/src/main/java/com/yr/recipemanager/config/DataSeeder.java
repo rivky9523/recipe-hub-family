@@ -44,15 +44,15 @@ public class DataSeeder implements CommandLineRunner {
             recipeRepository.save(recipe("Shakshuka", "Israeli classic of eggs poached in tomato sauce",
                     "Eggs, tomatoes, peppers, onion, garlic, paprika, cumin",
                     "1. Saute onion & peppers.\n2. Add tomatoes & spices.\n3. Crack eggs and poach.",
-                    "Breakfast", 25, "admin", foodImg("shakshuka,eggs")));
+                    "Stew", 25, "admin", foodImg("shakshuka,eggs")));
             recipeRepository.save(recipe("Margherita Pizza", "Simple pizza with tomato, mozzarella and basil",
                     "Dough, tomato sauce, mozzarella, basil, olive oil",
                     "1. Stretch dough.\n2. Add sauce & cheese.\n3. Bake hot ~7 min.",
-                    "Dinner", 40, "admin", foodImg("pizza")));
+                    "Bread", 40, "admin", foodImg("pizza")));
             recipeRepository.save(recipe("Banana Pancakes", "Fluffy pancakes with mashed banana",
                     "Flour, banana, milk, egg, baking powder, sugar",
                     "1. Mix batter.\n2. Fry small rounds.\n3. Serve with maple syrup.",
-                    "Breakfast", 20, "user", foodImg("pancakes")));
+                    "Dessert", 20, "user", foodImg("pancakes")));
             recipeRepository.save(recipe("Greek Salad", "Fresh salad with feta and olives",
                     "Cucumber, tomato, red onion, feta, olives, olive oil, oregano",
                     "1. Chop vegetables.\n2. Add feta & olives.\n3. Dress with oil & oregano.",
@@ -60,7 +60,7 @@ public class DataSeeder implements CommandLineRunner {
             recipeRepository.save(recipe("Hummus", "Creamy chickpea dip with tahini",
                     "Chickpeas, tahini, lemon, garlic, olive oil, cumin",
                     "1. Blend chickpeas with tahini.\n2. Add lemon & garlic.\n3. Drizzle olive oil.",
-                    "Lunch", 15, "admin", foodImg("hummus")));
+                    "Salad", 15, "admin", foodImg("hummus")));
             recipeRepository.save(recipe("Caesar Salad", "Crisp romaine with parmesan and croutons",
                     "Romaine, parmesan, croutons, Caesar dressing",
                     "1. Toss romaine with dressing.\n2. Add parmesan & croutons.",
@@ -68,19 +68,19 @@ public class DataSeeder implements CommandLineRunner {
             recipeRepository.save(recipe("Beef Burger", "Juicy grilled beef burger",
                     "Beef patty, bun, lettuce, tomato, cheese, onion",
                     "1. Grill patty.\n2. Toast bun.\n3. Assemble with toppings.",
-                    "Dinner", 25, "admin", foodImg("burger")));
+                    "Stew", 25, "admin", foodImg("burger")));
             recipeRepository.save(recipe("French Toast", "Golden toast soaked in egg and cinnamon",
                     "Bread, eggs, milk, cinnamon, butter, maple syrup",
                     "1. Whisk eggs & milk.\n2. Soak bread.\n3. Fry until golden.",
-                    "Breakfast", 15, "user", foodImg("french,toast")));
+                    "Bread", 15, "user", foodImg("french,toast")));
             recipeRepository.save(recipe("Chocolate Cake", "Rich and moist chocolate cake",
                     "Flour, cocoa, sugar, eggs, butter, baking powder",
                     "1. Mix dry & wet.\n2. Bake 30 min.\n3. Frost & serve.",
-                    "Dessert", 60, "admin", foodImg("chocolate,cake")));
+                    "Cake", 60, "admin", foodImg("chocolate,cake")));
             recipeRepository.save(recipe("Sushi Rolls", "Homemade maki rolls",
                     "Rice, nori, salmon, cucumber, avocado, soy sauce",
                     "1. Cook rice.\n2. Roll with fillings.\n3. Slice & serve.",
-                    "Dinner", 45, "user", foodImg("sushi")));
+                    "Other", 45, "user", foodImg("sushi")));
             log.info("Seeded demo recipes");
         }
     }

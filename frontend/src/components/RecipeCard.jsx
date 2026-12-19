@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
+import { categoryColor } from '../categories'
 
-const CATEGORY_COLORS = {
-  Breakfast: '#f59e0b',
-  Dinner: '#ef4444',
-  Lunch: '#10b981',
-  Salad: '#22c55e',
-  Dessert: '#ec4899',
-}
 
 // תמונת אוכל אוטומטית לפי הקטגוריה (כשאין תמונה משלך / כשהיא נשברת)
 function foodFallback(recipe) {
@@ -18,7 +12,7 @@ function foodFallback(recipe) {
 
 export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, matchCount = 0, kitchenTotal = 0 }) {
   const { t } = useLang()
-  const color = CATEGORY_COLORS[recipe.category] || '#6366f1'
+  const color = categoryColor(recipe.category)
   const fallback = foodFallback(recipe)
   const [src, setSrc] = useState(recipe.imageUrl || fallback)
   const [failed, setFailed] = useState(false)

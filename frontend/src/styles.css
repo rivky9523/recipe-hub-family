@@ -343,3 +343,4 @@ input:focus, select:focus, textarea:focus {
 }
 .kitchen-bar label { font-weight: 600; white-space: nowrap; margin: 0; }
 .kitchen-bar input { flex: 1; min-width: 200px; }
+.new-category { margin-top: 8px; }

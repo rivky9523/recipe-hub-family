@@ -8,26 +8,28 @@ const INSTRUCTIONS_HEADER =
 const DESCRIPTION_HEADER = /^(תיאור|הקדמה|description)(?=$|[\s:：\-–.])/i
 const META_LINE = /^(ה?מתכון\s+של|של\s+מי(\s+המתכון)?|מקור(\s+המתכון)?|מאת|recipe\s+(of|by|from)|source|קטגוריה|category|זמן\s*הכנה|זמן|prep\s*time|time|מנות|כמות|servings)\s*[:：]/i
 
-// מילות מפתח לכל קטגוריה (הערכים תואמים לקטגוריות של האתר)
+// מילות מפתח לכל קטגוריה (הערכים תואמים לקטגוריות של האתר — categories.js)
 const CATEGORY_KEYWORDS = {
-  Dessert: ['עוגה', 'עוגת', 'עוגיות', 'עוגיה', 'קינוח', 'שוקולד', 'מוס', 'גלידה', 'פאי', 'טארט', 'בראוניז',
-    'מאפינס', 'מאפין', 'רוגלך', 'קרם', 'עוגות', 'פחזניות', 'cake', 'cookie', 'dessert', 'brownie', 'muffin',
-    'pie', 'chocolate', 'ice cream', 'tart', 'pudding'],
-  Salad: ['סלט', 'ויניגרט', 'salad', 'vinaigrette'],
-  Breakfast: ['ארוחת בוקר', 'שקשוקה', 'חביתה', 'פנקייק', 'וופל', 'גרנולה', 'דייסה', 'טוסט', 'ביצה עין',
-    'breakfast', 'omelet', 'omelette', 'pancake', 'waffle', 'granola', 'oatmeal', 'shakshuka', 'toast'],
-  Dinner: ['ארוחת ערב', 'עוף', 'בשר', 'צלי', 'קציצות', 'דג', 'דגים', 'סלמון', 'פסטה', 'תבשיל', 'חמין',
-    "צ'ולנט", 'לזניה', 'שניצל', 'פרגית', 'אסאדו', 'dinner', 'chicken', 'beef', 'meat', 'fish', 'salmon',
-    'pasta', 'lasagna', 'steak', 'roast', 'stew', 'burger'],
-  Lunch: ['ארוחת צהריים', 'מרק', 'כריך', 'סנדוויץ', 'קיש', 'פשטידה', 'חומוס', 'lunch', 'soup', 'sandwich',
-    'quiche', 'wrap'],
+  Bread: ['לחם', 'לחמים', 'חלה', 'חלות', 'לחמניות', 'לחמניה', 'פיתה', 'פיתות', 'פוקאצ', 'בגט', 'באגט', 'בייגל',
+    'מאפה שמרים', 'bread', 'challah', 'rolls', 'focaccia', 'baguette', 'bagel', 'pita'],
+  Cake: ['עוגה', 'עוגת', 'עוגות', 'טורט', 'מאפינס', 'מאפין', 'קאפקייק', 'רולדה', 'בבקה', 'cake', 'muffin',
+    'cupcake', 'babka', 'roulade'],
+  Cookies: ['עוגיות', 'עוגיה', 'עוגייה', 'ביסקוטי', 'ביסקוויט', 'רוגלך', 'מקרון', 'cookie', 'cookies',
+    'biscuit', 'biscotti', 'macaron'],
+  Dessert: ['קינוח', 'קינוחים', 'מוס', 'גלידה', 'פאי', 'טארט', 'פודינג', 'קרם', 'סורבה', 'פרווה מוקצף',
+    'dessert', 'mousse', 'ice cream', 'pie', 'tart', 'pudding', 'sorbet'],
+  Chocolate: ['שוקולד', 'שוקולדים', 'טראפל', 'כדורי שוקולד', 'פרלינים', 'פרלין', 'ממרח שוקולד',
+    'chocolate', 'truffle', 'praline', 'fudge'],
+  Salad: ['סלט', 'סלטים', 'ויניגרט', 'salad', 'vinaigrette'],
+  Stew: ['תבשיל', 'תבשילים', 'חמין', "צ'ולנט", 'גולש', 'קדרה', 'מרק', 'עוף', 'בשר', 'קציצות', 'צלי',
+    'אורז', 'פסטה', 'שקשוקה', 'stew', 'soup', 'chicken', 'beef', 'meat', 'casserole', 'goulash', 'roast'],
 }
 
-const VALID_CATEGORIES = ['Breakfast', 'Lunch', 'Dinner', 'Salad', 'Dessert', 'Other']
+const VALID_CATEGORIES = ['Bread', 'Cake', 'Cookies', 'Dessert', 'Chocolate', 'Salad', 'Stew', 'Other']
 const HEBREW_CATEGORY = {
-  'ארוחת בוקר': 'Breakfast', 'בוקר': 'Breakfast', 'צהריים': 'Lunch', 'ארוחת צהריים': 'Lunch',
-  'ערב': 'Dinner', 'ארוחת ערב': 'Dinner', 'עיקרית': 'Dinner', 'מנה עיקרית': 'Dinner',
-  'סלט': 'Salad', 'סלטים': 'Salad', 'קינוח': 'Dessert', 'קינוחים': 'Dessert', 'אחר': 'Other',
+  'לחם': 'Bread', 'לחמים': 'Bread', 'עוגה': 'Cake', 'עוגות': 'Cake', 'עוגיה': 'Cookies', 'עוגיות': 'Cookies',
+  'קינוח': 'Dessert', 'קינוחים': 'Dessert', 'שוקולד': 'Chocolate', 'שוקולדים': 'Chocolate',
+  'סלט': 'Salad', 'סלטים': 'Salad', 'תבשיל': 'Stew', 'תבשילים': 'Stew', 'אחר': 'Other',
 }
 
 function countOccurrences(text, word) {
@@ -97,7 +99,7 @@ export function parseRecipeText(rawText) {
         source = value.slice(0, 100)
       } else if (/קטגוריה|category/i.test(key)) {
         const en = VALID_CATEGORIES.find((c) => c.toLowerCase() === value.toLowerCase())
-        explicitCategory = en || HEBREW_CATEGORY[value] || null
+        explicitCategory = en || HEBREW_CATEGORY[value] || value.slice(0, 40) || null
       }
       continue
     }

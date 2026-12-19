@@ -9,6 +9,7 @@ import LanguageSelect from '../components/LanguageSelect'
 import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
 import { parseWordFile } from '../wordImport'
+import { allCategories } from '../categories'
 
 const PAGE_SIZE = 9
 
@@ -63,10 +64,8 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   // שם הקטגוריה בשפה הנוכחית (הערך עצמו נשאר באנגלית לצורך הסינון/השרת)
   const catLabel = (c) => (c === 'All' ? t('filter.all') : t(`cat.${c}`))
 
-  const categories = useMemo(() => {
-    const set = new Set(recipes.map((r) => r.category).filter(Boolean))
-    return ['All', ...Array.from(set).sort()]
-  }, [recipes])
+  const formCategories = useMemo(() => allCategories(recipes), [recipes])
+  const categories = useMemo(() => ['All', ...formCategories], [formCategories])
 
   const sources = useMemo(() => {
     const set = new Set(recipes.map((r) => r.source?.trim()).filter(Boolean))
@@ -353,6 +352,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
       {editing !== null && (
         <RecipeFormModal
           recipe={editing}
+          categories={formCategories}
           onSave={handleSave}
           onClose={() => setEditing(null)}
         />

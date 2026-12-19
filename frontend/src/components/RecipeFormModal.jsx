@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../i18n.jsx'
 
-const CATEGORIES = ['Breakfast', 'Lunch', 'Dinner', 'Salad', 'Dessert', 'Other']
+const NEW_CATEGORY = '__new__'
 
-export default function RecipeFormModal({ recipe, onSave, onClose }) {
+export default function RecipeFormModal({ recipe, categories, onSave, onClose }) {
   const { t } = useLang()
   const isEdit = !!recipe.id
 
@@ -26,13 +26,20 @@ export default function RecipeFormModal({ recipe, onSave, onClose }) {
   })
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const [newCategory, setNewCategory] = useState('')
+  // קטגוריה של מתכון קיים שלא ברשימה (למשל ממתכון ישן) — מוסיפים אותה כדי שלא תאבד
+  const options = categories.includes(form.category) || form.category === NEW_CATEGORY
+    ? categories : [...categories, form.category]
 
   const submit = (e) => {
     e.preventDefault()
     if (!form.title.trim()) return
+    const category = form.category === NEW_CATEGORY ? newCategory.trim() : form.category
+    if (!category) return
     onSave({
       ...recipe,
       ...form,
+      category,
       prepTimeMinutes: form.prepTimeMinutes === '' ? null : Number(form.prepTimeMinutes),
     })
   }
@@ -67,10 +74,22 @@ export default function RecipeFormModal({ recipe, onSave, onClose }) {
             <div>
               <label>{t('form.category')}</label>
               <select value={form.category} onChange={set('category')}>
-                {CATEGORIES.map((c) => (
+                {options.map((c) => (
                   <option key={c} value={c}>{t(`cat.${c}`)}</option>
                 ))}
+                <option value={NEW_CATEGORY}>{t('form.addCategory')}</option>
               </select>
+              {form.category === NEW_CATEGORY && (
+                <input
+                  className="new-category"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  placeholder={t('form.newCategoryPlaceholder')}
+                  maxLength={40}
+                  autoFocus
+                  required
+                />
+              )}
             </div>
             <div>
               <label>{t('form.prepTime')}</label>
