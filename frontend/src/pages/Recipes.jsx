@@ -10,7 +10,8 @@ import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
 import { parseWordFile } from '../wordImport'
 import { allCategories } from '../categories'
-import { isPending } from '../recipeRules'
+import { isPending, isRejected } from '../recipeRules'
+import { printBooklet } from '../booklet'
 
 const PAGE_SIZE = 9
 
@@ -201,6 +202,18 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     }
   }
 
+  // ייצוא לחוברת: המתכונים שמוצגים כרגע (בלי סינון = כולם), רק כאלה שפורסמו
+  const exportBooklet = () => {
+    const list = filtered.filter((r) => !isPending(r) && !isRejected(r))
+    if (list.length === 0) {
+      showToast(t('booklet.empty'), 'error')
+      return
+    }
+    const title = window.prompt(t('booklet.askTitle'), t('booklet.defaultTitle'))
+    if (title === null) return // ביטול
+    printBooklet(list, t, lang, title.trim() || t('booklet.defaultTitle'))
+  }
+
   const canModify = (recipe) => user.isAdmin || recipe.owner === user.username
   const viewing = recipes.find((r) => r.id === viewingId) || null
   const doPrint = (r) => printRecipe(r, t, lang)
@@ -275,6 +288,9 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
               title={t('filter.mine')}
             >
               👤 {t('filter.mine')}
+            </button>
+            <button className="btn-ghost" onClick={exportBooklet} title={t('booklet.hint')}>
+              📚 {t('booklet.button')}
             </button>
             <input
               ref={fileInput}
