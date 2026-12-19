@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 @Service
 public class RecipeService {
@@ -21,9 +20,6 @@ public class RecipeService {
     public RecipeService(RecipeRepository recipeRepository) {
         this.recipeRepository = recipeRepository;
     }
-
-    // קישורים בטקסט של מתכון הם סימן מובהק לספאם
-    private static final Pattern LINK = Pattern.compile("(?i)(https?://|www\\.)");
 
     private boolean isAdmin(String role) {
         return role != null && role.toUpperCase().contains("ADMIN");
@@ -63,7 +59,6 @@ public class RecipeService {
 
     /** מתכון של משתמש רגיל ממתין לאישור; מתכון של ADMIN מתפרסם מיד. */
     public Recipe createRecipe(Recipe recipe, String role, String owner) {
-        validateContent(recipe);
         recipe.setId(null);
         recipe.setOwner(owner);
         recipe.setStatus(isAdmin(role) ? Recipe.STATUS_APPROVED : Recipe.STATUS_PENDING);
@@ -75,7 +70,6 @@ public class RecipeService {
     public Recipe updateRecipe(Long id, Recipe updated, String role, String username) {
         Recipe existing = getRecipeById(id);
         requireOwnerOrAdmin(existing, role, username);
-        validateContent(updated);
         existing.setTitle(updated.getTitle());
         existing.setDescription(updated.getDescription());
         existing.setIngredients(updated.getIngredients());
@@ -110,29 +104,6 @@ public class RecipeService {
         Recipe saved = recipeRepository.save(recipe);
         log.info("Admin '{}' set recipe id {} to {}", username, id, status);
         return saved;
-    }
-
-    /** בדיקה בסיסית שזה באמת מתכון: יש מצרכים ואופן הכנה, ואין קישורים. */
-    private void validateContent(Recipe recipe) {
-        if (length(recipe.getTitle()) < 2) {
-            throw new IllegalArgumentException("Title must be at least 2 characters");
-        }
-        if (length(recipe.getIngredients()) < 3) {
-            throw new IllegalArgumentException("Ingredients are required");
-        }
-        if (length(recipe.getInstructions()) < 10) {
-            throw new IllegalArgumentException("Instructions are required (at least 10 characters)");
-        }
-        for (String text : new String[]{recipe.getTitle(), recipe.getDescription(), recipe.getIngredients(),
-                recipe.getInstructions(), recipe.getSource(), recipe.getCategory()}) {
-            if (text != null && LINK.matcher(text).find()) {
-                throw new IllegalArgumentException("Links are not allowed in recipe text");
-            }
-        }
-    }
-
-    private static int length(String s) {
-        return s == null ? 0 : s.trim().length();
     }
 
     private void requireOwnerOrAdmin(Recipe recipe, String role, String username) {

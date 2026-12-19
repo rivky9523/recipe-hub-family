@@ -10,7 +10,7 @@ import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
 import { parseWordFile } from '../wordImport'
 import { allCategories } from '../categories'
-import { serverProblem, isPending } from '../recipeRules'
+import { isPending } from '../recipeRules'
 
 const PAGE_SIZE = 9
 
@@ -147,9 +147,8 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
       }
       setEditing(null)
       load()
-    } catch (err) {
-      const problem = serverProblem(err)
-      showToast(problem ? t(problem) : t('toast.saveFailed'), 'error')
+    } catch {
+      showToast(t('toast.saveFailed'), 'error')
     }
   }
 
@@ -184,9 +183,8 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         + (user.isAdmin ? '' : ` — ${t('toast.sentForApproval')}`), 'success')
       await load()
       setViewingId(saved.id)
-    } catch (err) {
-      const problem = serverProblem(err)
-      showToast(problem ? `${t('toast.importIncomplete')} ${t(problem)}` : t('toast.saveFailed'), 'error')
+    } catch {
+      showToast(t('toast.saveFailed'), 'error')
     } finally {
       setImporting(false)
     }

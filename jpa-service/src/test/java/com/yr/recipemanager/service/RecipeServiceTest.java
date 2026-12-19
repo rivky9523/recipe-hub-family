@@ -37,7 +37,7 @@ class RecipeServiceTest {
         return r;
     }
 
-    /** מתכון תקין (עם מצרכים ואופן הכנה) — עובר את בדיקת התוכן. */
+    /** מתכון לדוגמה. */
     private Recipe validRecipe(String title) {
         Recipe r = new Recipe();
         r.setTitle(title);
@@ -65,23 +65,6 @@ class RecipeServiceTest {
         when(recipeRepository.save(any(Recipe.class))).thenAnswer(i -> i.getArgument(0));
         Recipe saved = recipeService.createRecipe(validRecipe("New"), "ROLE_ADMIN", "admin");
         assertThat(saved.getStatus()).isEqualTo(Recipe.STATUS_APPROVED);
-    }
-
-    @Test
-    void createRecipe_withoutIngredientsOrInstructions_isRejected() {
-        Recipe junk = new Recipe();
-        junk.setTitle("Hello");
-        assertThatThrownBy(() -> recipeService.createRecipe(junk, "ROLE_USER", "alice"))
-                .isInstanceOf(IllegalArgumentException.class);
-        verify(recipeRepository, never()).save(any());
-    }
-
-    @Test
-    void createRecipe_withLink_isRejected() {
-        Recipe spam = validRecipe("Great deal");
-        spam.setInstructions("Visit www.example.com for the best prices!");
-        assertThatThrownBy(() -> recipeService.createRecipe(spam, "ROLE_USER", "alice"))
-                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../i18n.jsx'
-import { recipeProblem } from '../recipeRules'
 
 const NEW_CATEGORY = '__new__'
 
@@ -28,7 +27,6 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
   const [newCategory, setNewCategory] = useState('')
-  const [error, setError] = useState(null)
   // קטגוריה של מתכון קיים שלא ברשימה (למשל ממתכון ישן) — מוסיפים אותה כדי שלא תאבד
   const options = categories.includes(form.category) || form.category === NEW_CATEGORY
     ? categories : [...categories, form.category]
@@ -38,12 +36,6 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
     if (!form.title.trim()) return
     const category = form.category === NEW_CATEGORY ? newCategory.trim() : form.category
     if (!category) return
-    const problem = recipeProblem({ ...form, category })
-    if (problem) {
-      setError(problem)
-      return
-    }
-    setError(null)
     onSave({
       ...recipe,
       ...form,
@@ -120,7 +112,6 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
             placeholder={t('form.instructionsPlaceholder')} />
 
           {!isAdmin && <p className="form-note">⏳ {t('form.approvalNote')}</p>}
-          {error && <p className="form-error" role="alert">⚠️ {t(error)}</p>}
 
           <div className="modal-foot">
             <button type="button" className="btn-ghost" onClick={onClose}>{t('form.cancel')}</button>
