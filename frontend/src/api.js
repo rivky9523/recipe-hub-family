@@ -7,8 +7,13 @@ export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 const api = axios.create({ baseURL: API_URL })
 
 // בשירותי ענן חינמיים השרת "נרדם" — מעירים אותו כבר כשהאתר נטען, בזמן שמקלידים שם וסיסמה.
+// בענן החינמי השרתים "נרדמים". מעירים את שניהם במקביל כבר כשהעמוד נפתח,
+// כדי לא לחכות קודם לשירות ההתחברות ורק אחריו לשירות הנתונים.
+const DATA_URL = import.meta.env.VITE_DATA_URL || ''
 export function wakeUpServer() {
-  if (API_URL) fetch(`${API_URL}/actuator/health`).catch(() => {})
+  for (const base of [API_URL, DATA_URL]) {
+    if (base) fetch(`${base}/actuator/health`, { mode: 'no-cors' }).catch(() => {})
+  }
 }
 
 // מצרף את ה-JWT לכל בקשה.

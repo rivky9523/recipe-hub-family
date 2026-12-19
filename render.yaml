@@ -75,6 +75,8 @@ services:
     envVars:
       - key: VITE_API_URL
         value: https://recipehub-api-60f04b.onrender.com
+      - key: VITE_DATA_URL
+        value: https://recipehub-data-60f04b.onrender.com
     routes:
       - type: rewrite
         source: /*
