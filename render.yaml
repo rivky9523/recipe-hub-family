@@ -22,6 +22,7 @@ services:
     name: recipehub-data-60f04b
     runtime: docker
     plan: free
+    region: frankfurt  # הכי קרוב לישראל; כדאי לבחור גם ב-Neon את Frankfurt
     dockerContext: ./jpa-service
     dockerfilePath: ./jpa-service/Dockerfile
     healthCheckPath: /actuator/health
@@ -48,6 +49,7 @@ services:
     name: recipehub-api-60f04b
     runtime: docker
     plan: free
+    region: frankfurt  # הכי קרוב לישראל; כדאי לבחור גם ב-Neon את Frankfurt
     dockerContext: ./security-service
     dockerfilePath: ./security-service/Dockerfile
     healthCheckPath: /actuator/health
