@@ -23,3 +23,8 @@ export function allCategories(recipes) {
   const builtins = BUILTIN_CATEGORIES.filter((c) => c !== 'Other')
   return [...builtins, ...Array.from(custom).sort(), 'Other']
 }
+
+const CATEGORY_EMOJI = {
+  Bread: '🍞', Cake: '🎂', Cookies: '🍪', Dessert: '🍮', Chocolate: '🍫', Salad: '🥗', Stew: '🍲', Other: '🍽️',
+}
+export const categoryEmoji = (c) => CATEGORY_EMOJI[c] || '🏷️'

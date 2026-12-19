@@ -4,13 +4,13 @@ import RecipeCard from '../components/RecipeCard'
 import RecipeFormModal from '../components/RecipeFormModal'
 import RecipeDetailModal from '../components/RecipeDetailModal'
 import ProfileModal from '../components/ProfileModal'
-import Avatar from '../components/Avatar'
-import LanguageSelect from '../components/LanguageSelect'
 import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
 import { parseWordFile } from '../wordImport'
 import { allCategories } from '../categories'
-import { isPending, isRejected } from '../recipeRules'
+import { isPending, isRejected, isPublished } from '../recipeRules'
+import { categoryColor, categoryEmoji } from '../categories'
+import UserMenu from '../components/UserMenu'
 import { printBooklet } from '../booklet'
 
 const PAGE_SIZE = 9
@@ -36,10 +36,9 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
-  const [favOnly, setFavOnly] = useState(false)
-  const [mineOnly, setMineOnly] = useState(false)
+  // לשונית: all = כל המתכונים המפורסמים, mine = שלי (כולל ממתינים), favorites, pending = לאישור (ADMIN)
+  const [view, setView] = useState('all')
   const [source, setSource] = useState('All') // של מי המתכון
-  const [pendingOnly, setPendingOnly] = useState(false) // ADMIN: רק מתכונים שממתינים לאישור
   const [kitchen, setKitchen] = useState('') // מה יש לי במטבח
   const [page, setPage] = useState(1)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -81,37 +80,49 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     const q = search.trim().toLowerCase()
     const list = recipes.filter((r) => {
       const matchesCat = category === 'All' || r.category === category
-      const matchesFav = !favOnly || r.favorite
-      const matchesMine = !mineOnly || r.owner === user.username
+      // מתכונים שממתינים לאישור לא מופיעים עם שאר המתכונים — רק בלשונית "לאישור" ובלשונית "שלי"
+      const matchesView =
+        view === 'pending' ? isPending(r)
+        : view === 'mine' ? r.owner === user.username
+        : view === 'favorites' ? isPublished(r) && r.favorite
+        : isPublished(r)
       const matchesText =
         !q ||
         r.title?.toLowerCase().includes(q) ||
         r.description?.toLowerCase().includes(q) ||
         r.ingredients?.toLowerCase().includes(q)
       const matchesSource = source === 'All' || r.source?.trim() === source
-      const matchesPending = !pendingOnly || isPending(r)
       const matchesKitchen = kitchenItems.length === 0 || countKitchenMatches(r, kitchenItems) > 0
-      return matchesCat && matchesFav && matchesMine && matchesText && matchesSource && matchesKitchen && matchesPending
+      return matchesCat && matchesView && matchesText && matchesSource && matchesKitchen
     })
     // במצב "מה יש לי במטבח" — המתכונים שמשתמשים בהכי הרבה מהמצרכים שלי קודם
     if (kitchenItems.length) {
       list.sort((a, b) => countKitchenMatches(b, kitchenItems) - countKitchenMatches(a, kitchenItems))
     }
     return list
-  }, [recipes, search, category, favOnly, mineOnly, user.username, source, kitchenItems, pendingOnly])
+  }, [recipes, search, category, view, user.username, source, kitchenItems])
 
   // עימוד
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-  useEffect(() => { setPage(1) }, [search, category, favOnly, mineOnly, source, kitchen, pendingOnly])
-  const pendingCount = useMemo(() => recipes.filter(isPending).length, [recipes])
+  useEffect(() => { setPage(1) }, [search, category, view, source, kitchen])
   useEffect(() => { if (page > pageCount) setPage(pageCount) }, [page, pageCount])
 
-  const stats = useMemo(() => ({
-    total: recipes.length,
-    favorites: recipes.filter((r) => r.favorite).length,
+  const counts = useMemo(() => ({
+    all: recipes.filter(isPublished).length,
     mine: recipes.filter((r) => r.owner === user.username).length,
+    favorites: recipes.filter((r) => isPublished(r) && r.favorite).length,
+    pending: recipes.filter(isPending).length,
   }), [recipes, user.username])
+
+  const tabs = [
+    { id: 'all', icon: '🍽️', label: t('view.all') },
+    { id: 'mine', icon: '👤', label: t('view.mine') },
+    { id: 'favorites', icon: '❤️', label: t('view.favorites') },
+    ...(user.isAdmin ? [{ id: 'pending', icon: '⏳', label: t('view.pending'), alert: counts.pending > 0 }] : []),
+  ]
+  const hasFilters = search || category !== 'All' || source !== 'All' || kitchen
+  const clearFilters = () => { setSearch(''); setCategory('All'); setSource('All'); setKitchen('') }
 
   const handleRate = async (recipe, stars) => {
     try {
@@ -183,6 +194,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
       showToast(t('toast.importSuccess', { title: saved.title, category: t(`cat.${saved.category}`) })
         + (user.isAdmin ? '' : ` — ${t('toast.sentForApproval')}`), 'success')
       await load()
+      if (!user.isAdmin) setView('mine') // כדי שהמשתמש יראה את המתכון שלו שממתין לאישור
       setViewingId(saved.id)
     } catch {
       showToast(t('toast.saveFailed'), 'error')
@@ -204,7 +216,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
 
   // ייצוא לחוברת: המתכונים שמוצגים כרגע (בלי סינון = כולם), רק כאלה שפורסמו
   const exportBooklet = () => {
-    const list = filtered.filter((r) => !isPending(r) && !isRejected(r))
+    const list = filtered.filter(isPublished)
     if (list.length === 0) {
       showToast(t('booklet.empty'), 'error')
       return
@@ -221,77 +233,42 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">🍳 Recipe Hub</div>
-        <div className="user-area">
-          <span className="stat-pill" title={t('stat.total')}>🍴 {stats.total}</span>
-          <span className="stat-pill" title={t('stat.mine')}>👤 {stats.mine}</span>
-          <span className="stat-pill" title={t('stat.favorites')}>❤️ {stats.favorites}</span>
-          <LanguageSelect />
-          <button className="btn-icon" onClick={onToggleTheme} title={t('nav.toggleTheme')} aria-label={t('nav.toggleTheme')}>
-            {theme === 'dark' ? '☀️' : '🌙'}
+        <div className="topbar-inner">
+          <button className="brand" onClick={() => { setView('all'); clearFilters() }}>
+            <span className="brand-logo">🍳</span>
+            <span className="brand-text">
+              <strong>Recipe Hub</strong>
+              <small>{t('brand.tagline')}</small>
+            </span>
           </button>
-          <span className={`role-badge ${user.isAdmin ? 'admin' : 'user'}`}>
-            {user.isAdmin ? t('role.admin') : t('role.user')}
-          </span>
-          <button className="profile-btn" onClick={() => setProfileOpen(true)} title={t('nav.profile')}>
-            <Avatar name={user.username} size={32} />
-            <span className="username">{user.username}</span>
-          </button>
-          <button className="btn-ghost" onClick={onLogout}>{t('nav.logout')}</button>
-        </div>
-      </header>
 
-      <main className="content">
-        <div className="toolbar">
-          <div className="toolbar-left">
-            <h2>{t('toolbar.heading')}</h2>
-            <span className="count-pill">{filtered.length}</span>
-          </div>
-          <div className="toolbar-right">
-            <input
-              className="search"
-              placeholder={t('toolbar.search')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {categories.map((c) => (
-                <option key={c} value={c}>{catLabel(c)}</option>
-              ))}
-            </select>
-            {sources.length > 0 && (
-              <select value={source} onChange={(e) => setSource(e.target.value)} title={t('filter.source')}>
-                <option value="All">📖 {t('filter.allSources')}</option>
-                {sources.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            )}
-            {user.isAdmin && pendingCount > 0 && (
+          <nav className="tabs" aria-label={t('view.nav')}>
+            {tabs.map((tab) => (
               <button
-                className={`btn-toggle pending-toggle ${pendingOnly ? 'active' : ''}`}
-                onClick={() => setPendingOnly((v) => !v)}
+                key={tab.id}
+                className={`tab ${view === tab.id ? 'active' : ''} ${tab.alert ? 'alert' : ''}`}
+                onClick={() => setView(tab.id)}
+                aria-current={view === tab.id ? 'page' : undefined}
               >
-                ⏳ {t('filter.pending', { n: pendingCount })}
+                <span className="tab-icon">{tab.icon}</span>
+                {tab.label}
+                <span className="tab-count">{counts[tab.id]}</span>
               </button>
-            )}
-            <button
-              className={`btn-toggle ${favOnly ? 'active' : ''}`}
-              onClick={() => setFavOnly((v) => !v)}
-              title={t('filter.favorites')}
-            >
-              {favOnly ? '❤️' : '🤍'} {t('filter.favorites')}
-            </button>
-            <button
-              className={`btn-toggle ${mineOnly ? 'active-blue' : ''}`}
-              onClick={() => setMineOnly((v) => !v)}
-              title={t('filter.mine')}
-            >
-              👤 {t('filter.mine')}
-            </button>
-            <button className="btn-ghost" onClick={exportBooklet} title={t('booklet.hint')}>
-              📚 {t('booklet.button')}
-            </button>
+            ))}
+          </nav>
+
+          <div className="topbar-actions">
+            <button className="btn-primary" onClick={() => setEditing({})}>{t('action.newRecipe')}</button>
+            <UserMenu
+              user={user}
+              theme={theme}
+              importing={importing}
+              onToggleTheme={onToggleTheme}
+              onProfile={() => setProfileOpen(true)}
+              onImport={() => fileInput.current?.click()}
+              onExport={exportBooklet}
+              onLogout={onLogout}
+            />
             <input
               ref={fileInput}
               type="file"
@@ -299,42 +276,88 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
               style={{ display: 'none' }}
               onChange={handleWordImport}
             />
-            <button
-              className="btn-ghost"
-              onClick={() => fileInput.current?.click()}
-              disabled={importing}
-              title={t('action.importWordHint')}
-            >
-              {importing ? t('action.pleaseWait') : t('action.importWord')}
-            </button>
-            <button className="btn-primary" onClick={() => setEditing({})}>
-              {t('action.newRecipe')}
-            </button>
           </div>
         </div>
+      </header>
 
-        <div className="kitchen-bar">
-          <label htmlFor="kitchen">🧺 {t('kitchen.label')}</label>
-          <input
-            id="kitchen"
-            value={kitchen}
-            onChange={(e) => setKitchen(e.target.value)}
-            placeholder={t('kitchen.placeholder')}
-          />
-          {kitchen && (
-            <button className="btn-ghost" onClick={() => setKitchen('')}>{t('kitchen.clear')}</button>
+      <main className="content">
+        <section className="page-head">
+          <div>
+            <h1>{t(`view.${view}`)}</h1>
+            <p>{t(`view.${view}Sub`, { n: filtered.length })}</p>
+          </div>
+          {view !== 'pending' && (
+            <div className="page-actions">
+              <button className="btn-ghost" onClick={() => fileInput.current?.click()} disabled={importing}>
+                {importing ? t('action.pleaseWait') : t('action.importWord')}
+              </button>
+              <button className="btn-ghost" onClick={exportBooklet} title={t('booklet.hint')}>
+                📚 {t('booklet.button')}
+              </button>
+            </div>
           )}
-        </div>
+        </section>
+
+        <section className="filters">
+          <div className="filters-row">
+            <div className="search-box">
+              <span aria-hidden="true">🔍</span>
+              <input
+                placeholder={t('toolbar.search')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label={t('toolbar.search')}
+              />
+            </div>
+            <div className="search-box kitchen-box" title={t('kitchen.label')}>
+              <span aria-hidden="true">🧺</span>
+              <input
+                value={kitchen}
+                onChange={(e) => setKitchen(e.target.value)}
+                placeholder={t('kitchen.placeholderLong')}
+                aria-label={t('kitchen.label')}
+              />
+            </div>
+            {sources.length > 0 && (
+              <select className="source-select" value={source} onChange={(e) => setSource(e.target.value)} aria-label={t('filter.source')}>
+                <option value="All">📖 {t('filter.allSources')}</option>
+                {sources.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            )}
+            {hasFilters && (
+              <button className="btn-link" onClick={clearFilters}>✕ {t('filter.clear')}</button>
+            )}
+          </div>
+          <div className="chips" role="group" aria-label={t('form.category')}>
+            {categories.map((c) => (
+              <button
+                key={c}
+                className={`chip ${category === c ? 'active' : ''}`}
+                style={category === c && c !== 'All' ? { background: categoryColor(c), borderColor: categoryColor(c) } : undefined}
+                onClick={() => setCategory(c)}
+              >
+                {c !== 'All' && <span className="chip-emoji">{categoryEmoji(c)}</span>}
+                {catLabel(c)}
+              </button>
+            ))}
+          </div>
+        </section>
 
         {loading ? (
-          <div className="state">{t('state.loading')}</div>
+          <div className="grid">
+            {Array.from({ length: 6 }, (_, i) => <div key={i} className="card skeleton" />)}
+          </div>
         ) : filtered.length === 0 ? (
           <div className="state empty">
-            <div className="empty-icon">🍽️</div>
-            <p>{t('state.empty')}</p>
-            <button className="btn-primary" onClick={() => setEditing({})}>
-              {t('state.createFirst')}
-            </button>
+            <div className="empty-icon">{view === 'pending' ? '🎉' : '🍽️'}</div>
+            <h3>{t(view === 'pending' ? 'state.noPending' : 'state.empty')}</h3>
+            {hasFilters ? (
+              <button className="btn-ghost" onClick={clearFilters}>{t('filter.clear')}</button>
+            ) : view !== 'pending' && (
+              <button className="btn-primary" onClick={() => setEditing({})}>{t('state.createFirst')}</button>
+            )}
           </div>
         ) : (
           <>
@@ -348,6 +371,8 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
                   onRate={handleRate}
                   matchCount={kitchenItems.length ? countKitchenMatches(r, kitchenItems) : 0}
                   kitchenTotal={kitchenItems.length}
+                  onApprove={view === 'pending' ? (x) => handleStatus(x, true) : null}
+                  onReject={view === 'pending' ? (x) => handleStatus(x, false) : null}
                 />
               ))}
             </div>
@@ -375,7 +400,11 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         )}
       </main>
 
-      <footer className="footer">🍳 Recipe Hub · {new Date().getFullYear()}</footer>
+      <footer className="footer">
+        <span>🍳 Recipe Hub</span>
+        <span>{t('footer.text')}</span>
+        <span>© {new Date().getFullYear()}</span>
+      </footer>
 
       {viewing && (
         <RecipeDetailModal

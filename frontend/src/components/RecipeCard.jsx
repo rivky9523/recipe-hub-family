@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
-import { categoryColor } from '../categories'
+import { categoryColor, categoryEmoji } from '../categories'
 import { isPending, isRejected } from '../recipeRules'
 
 
@@ -11,7 +11,7 @@ function foodFallback(recipe) {
   return `https://loremflickr.com/400/250/food,${tag}?lock=${recipe.id || 1}`
 }
 
-export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, matchCount = 0, kitchenTotal = 0 }) {
+export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, matchCount = 0, kitchenTotal = 0, onApprove, onReject }) {
   const { t } = useLang()
   const color = categoryColor(recipe.category)
   const fallback = foodFallback(recipe)
@@ -27,14 +27,14 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, m
     <article className="card">
       <div
         className="card-media"
-        style={failed ? { background: `linear-gradient(135deg, ${color}, #6366f1)` } : undefined}
+        style={failed ? { background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 55%, #1f2430))` } : undefined}
         onClick={() => onView(recipe)}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => { if (e.key === 'Enter') onView(recipe) }}
       >
         {failed ? (
-          <span className="card-media-emoji">🍽️</span>
+          <span className="card-media-emoji">{categoryEmoji(recipe.category)}</span>
         ) : (
           <img src={src} alt={recipe.title} loading="lazy" onError={onImgError} />
         )}
@@ -74,8 +74,14 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, m
         {recipe.description && <p className="card-desc">{recipe.description}</p>}
         <div className="card-foot">
           <span className="owner">{t('card.by', { owner: recipe.owner || '—' })}</span>
-          <button className="card-view" onClick={() => onView(recipe)}>{t('card.view')} →</button>
+          <button className="card-view" onClick={() => onView(recipe)}>{t('card.view')}</button>
         </div>
+        {onApprove && (
+          <div className="card-approve">
+            <button className="btn-approve" onClick={() => onApprove(recipe)}>✓ {t('status.approve')}</button>
+            <button className="btn-reject" onClick={() => onReject(recipe)}>✕ {t('status.reject')}</button>
+          </div>
+        )}
       </div>
     </article>
   )
