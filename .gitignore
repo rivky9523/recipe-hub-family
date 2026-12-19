@@ -1,0 +1,21 @@
+# Build outputs
+**/target/
+**/dist/
+**/node_modules/
+
+# Logs & local data
+**/*.log
+**/app.log*
+**/run.log
+jpa-service/data/
+
+# IDE
+.idea/
+*.iml
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

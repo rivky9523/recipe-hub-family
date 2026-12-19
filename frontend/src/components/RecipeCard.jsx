@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import StarRating from './StarRating'
+import { useLang } from '../i18n.jsx'
+
+const CATEGORY_COLORS = {
+  Breakfast: '#f59e0b',
+  Dinner: '#ef4444',
+  Lunch: '#10b981',
+  Salad: '#22c55e',
+  Dessert: '#ec4899',
+}
+
+// תמונת אוכל אוטומטית לפי הקטגוריה (כשאין תמונה משלך / כשהיא נשברת)
+function foodFallback(recipe) {
+  const tag = encodeURIComponent((recipe.category || 'food').toLowerCase())
+  return `https://loremflickr.com/400/250/food,${tag}?lock=${recipe.id || 1}`
+}
+
+export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate }) {
+  const { t } = useLang()
+  const color = CATEGORY_COLORS[recipe.category] || '#6366f1'
+  const fallback = foodFallback(recipe)
+  const [src, setSrc] = useState(recipe.imageUrl || fallback)
+  const [failed, setFailed] = useState(false)
+
+  const onImgError = () => {
+    if (src !== fallback) setSrc(fallback)
+    else setFailed(true)
+  }
+
+  return (
+    <article className="card">
+      <div
+        className="card-media"
+        style={failed ? { background: `linear-gradient(135deg, ${color}, #6366f1)` } : undefined}
+        onClick={() => onView(recipe)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter') onView(recipe) }}
+      >
+        {failed ? (
+          <span className="card-media-emoji">🍽️</span>
+        ) : (
+          <img src={src} alt={recipe.title} loading="lazy" onError={onImgError} />
+        )}
+        <div className="card-media-shade" />
+        <button
+          className={`fav-btn ${recipe.favorite ? 'on' : ''}`}
+          aria-label={t('filter.favorites')}
+          aria-pressed={recipe.favorite}
+          onClick={(e) => { e.stopPropagation(); onToggleFavorite(recipe) }}
+        >
+          {recipe.favorite ? '❤️' : '🤍'}
+        </button>
+        <div className="card-media-meta">
+          {recipe.category && (
+            <span className="cat-badge" style={{ background: color }}>{t(`cat.${recipe.category}`)}</span>
+          )}
+          {recipe.prepTimeMinutes != null && (
+            <span className="prep-chip">⏱ {t('card.minutes', { n: recipe.prepTimeMinutes })}</span>
+          )}
+        </div>
+      </div>
+
+      <div className="card-body">
+        <h3 className="card-title" onClick={() => onView(recipe)}>{recipe.title}</h3>
+        <StarRating
+          average={recipe.averageRating || 0}
+          count={recipe.ratingCount || 0}
+          myRating={recipe.myRating || 0}
+          onRate={(stars) => onRate(recipe, stars)}
+        />
+        {recipe.description && <p className="card-desc">{recipe.description}</p>}
+        <div className="card-foot">
+          <span className="owner">{t('card.by', { owner: recipe.owner || '—' })}</span>
+          <button className="card-view" onClick={() => onView(recipe)}>{t('card.view')} →</button>
+        </div>
+      </div>
+    </article>
+  )
+}
