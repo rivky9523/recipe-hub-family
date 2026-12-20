@@ -29,9 +29,15 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response && err.response.status === 401) {
-      clearToken()
-      window.dispatchEvent(new Event('auth-expired'))
+    // 401 בלי טוקן הוא סיסמה שגויה במסך הכניסה, לא חיבור שפג
+    const sent = err.config?.headers?.Authorization
+    if (err.response?.status === 401 && sent) {
+      // כמה בקשות יכולות להיכשל יחד: מודיעים פעם אחת, ולא נוגעים בחיבור חדש
+      if (sent === `Bearer ${getToken()}`) {
+        clearToken()
+        window.dispatchEvent(new Event('auth-expired'))
+      }
+      return new Promise(() => {}) // המסך כבר הוחלף, אין צורך בהודעת שגיאה נוספת
     }
     return Promise.reject(err)
   }

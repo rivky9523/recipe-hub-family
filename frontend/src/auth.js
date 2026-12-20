@@ -27,13 +27,19 @@ export function decodeToken(token) {
   }
 }
 
+// האם יש טוקן שמור שתוקפו כבר עבר
+export function isSessionExpired() {
+  const exp = decodeToken(getToken() || '')?.exp
+  return !!exp && exp * 1000 < Date.now()
+}
+
 export function getCurrentUser() {
   const token = getToken()
   if (!token) return null
   const claims = decodeToken(token)
   if (!claims) return null
   // בדיקת תוקף
-  if (claims.exp && claims.exp * 1000 < Date.now()) {
+  if (isSessionExpired()) {
     clearToken()
     return null
   }

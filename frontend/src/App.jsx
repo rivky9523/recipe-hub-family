@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getCurrentUser, clearToken } from './auth'
+import { getCurrentUser, clearToken, isSessionExpired } from './auth'
 import { wakeUpServer } from './api'
 import { useLang } from './i18n.jsx'
 import Login from './pages/Login'
@@ -37,8 +37,19 @@ export default function App() {
       setUser(null)
       showToast(t('toast.sessionExpired'), 'error')
     }
+    // כשחוזרים ללשונית שנשארה פתוחה, בודקים אם החיבור פג בינתיים
+    const check = () => {
+      if (document.visibilityState === 'visible' && isSessionExpired()) {
+        clearToken()
+        handler()
+      }
+    }
     window.addEventListener('auth-expired', handler)
-    return () => window.removeEventListener('auth-expired', handler)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      window.removeEventListener('auth-expired', handler)
+      document.removeEventListener('visibilitychange', check)
+    }
   }, [showToast, t])
 
   const handleLogin = () => {

@@ -114,7 +114,7 @@ Open **http://localhost:3000**. These demo users are created automatically, **fo
 ### How a request is authenticated
 
 1. `POST /auth/login` reaches `security-service`, which fetches the user from `jpa-service` and checks the password against the BCrypt hash.
-2. On success it returns a JWT, valid for one hour. The site signs the user out when it expires.
+2. On success it returns a JWT, valid for 7 days. When it expires, the site returns to the login screen with a message.
 3. Requests to `/api/recipes` carry `Authorization: Bearer <token>`. Recipe photos are the exception: they are public, because an `<img>` tag cannot send a token.
 4. The gateway validates the token and forwards the request with `X-User-Name` and `X-User-Role`.
 5. `jpa-service` trusts those headers only from the gateway: locally it is reachable only on the internal network, and in the cloud every request must include the shared secret `X-Internal-Key`.
