@@ -33,8 +33,10 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 | ![Recipe detail](docs/screenshots/recipe-detail.jpg) | ![Stews category](docs/screenshots/stews.jpg) |
 | **Comments feed** | **Dark mode** |
 | ![Comments feed](docs/screenshots/comments.jpg) | ![Dark mode](docs/screenshots/recipes-dark.jpg) |
+| **Managing users (admin)** | |
+| ![Managing users](docs/screenshots/users.jpg) | |
 
-The category screen is from the live site; the recipe, comments and dark mode screens use sample data. [Photo credits](docs/screenshots/CREDITS.md)
+The category screen is from the live site; the recipe, comments, dark mode and users screens use sample data. [Photo credits](docs/screenshots/CREDITS.md)
 
 ## Features
 
@@ -58,6 +60,7 @@ The category screen is from the live site; the recipe, comments and dark mode sc
 **Users and moderation**
 - 🔐 Registration and login with JWT (passwords hashed with BCrypt)
 - ✅ **Admin approval** — recipes from regular users are published only after an admin approves them, and so are their comments
+- 👥 **Managing users** — the admin sees everyone who registered, with their number of recipes and comments, and can block or delete an account
 
 **Interface**
 - 🌐 Hebrew (right-to-left) and English
@@ -74,6 +77,7 @@ The category screen is from the live site; the recipe, comments and dark mode sc
 | Delete comments | own comments only | all comments |
 | See recipes awaiting approval | own recipes only | all, in the "For approval" tab |
 | Approve / reject | ❌ | ✅ |
+| See registered users, block / delete them | ❌ | ✅ |
 
 New registrations always create a regular user. These rules are enforced on the server, not only in the interface.
 
