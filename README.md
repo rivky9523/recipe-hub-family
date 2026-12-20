@@ -36,7 +36,7 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 | **Managing users (admin)** | **Recipe booklet** |
 | ![Managing users](docs/screenshots/users.jpg) | ![Recipe booklet: cover and contents](docs/screenshots/booklet.jpg) |
 
-The category screen is from the live site; the other screens use sample data. [Photo credits](docs/screenshots/CREDITS.md)
+All screens use sample data. [Photo credits](docs/screenshots/CREDITS.md)
 
 ## Features
 
