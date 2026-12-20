@@ -3,7 +3,7 @@ import Avatar from './Avatar'
 import { useLang } from '../i18n.jsx'
 
 // תפריט המשתמש בפינה: פרופיל, ייבוא/ייצוא, ערכת נושא והתנתקות — במקום שורת כפתורים עמוסה
-export default function UserMenu({ user, theme, importing, onToggleTheme, onProfile, onImport, onExport, onLogout }) {
+export default function UserMenu({ user, theme, importing, onToggleTheme, onProfile, onImport, onExport, onLogout, photosMissing = 0, fillingPhotos, onFillPhotos }) {
   const { t } = useLang()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -50,6 +50,11 @@ export default function UserMenu({ user, theme, importing, onToggleTheme, onProf
           <button role="menuitem" onClick={run(onProfile)}>👤 {t('menu.profile')}</button>
           <button role="menuitem" onClick={run(onImport)} disabled={importing}>📄 {t('menu.import')}</button>
           <button role="menuitem" onClick={run(onExport)}>📚 {t('booklet.button')}</button>
+          {photosMissing > 0 && (
+            <button role="menuitem" onClick={run(onFillPhotos)} disabled={fillingPhotos}>
+              🖼️ {fillingPhotos ? t('action.pleaseWait') : t('photos.menu', { n: photosMissing })}
+            </button>
+          )}
           <div className="menu-sep" />
           <button role="menuitem" onClick={onToggleTheme}>
             {theme === 'dark' ? `☀️ ${t('menu.lightMode')}` : `🌙 ${t('menu.darkMode')}`}

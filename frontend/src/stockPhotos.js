@@ -1,4 +1,4 @@
-// זמני! נמחק אחרי השימוש: מילוי חד-פעמי של קישורי תמונות למתכונים קיימים בלי תמונה.
+// תמונות להמחשה למתכונים בלי תמונה, לפי שם המתכון. נוספות רק כשהמנהלת בוחרת "הוספת תמונות" בתפריט.
 // קישורים ל-Wikimedia Commons, שום תמונה לא נשמרת במאגר.
 const URLS = {
   "b-naan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Annapurna_Naan.jpg/960px-Annapurna_Naan.jpg",

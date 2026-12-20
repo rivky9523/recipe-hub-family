@@ -14,7 +14,7 @@ import { categoryColor, categoryEmoji } from '../categories'
 import LanguageSelect from '../components/LanguageSelect'
 import UserMenu from '../components/UserMenu'
 import { printBooklet } from '../booklet'
-import { needsPhoto, photoUrl } from '../tempPhotos'
+import { needsPhoto, photoUrl } from '../stockPhotos'
 
 const PAGE_SIZE = 9
 
@@ -173,11 +173,11 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     load()
   }
 
-  // זמני: קישורי תמונות חד-פעמיים למתכונים קיימים בלי תמונה (ראו tempPhotos.js)
+  // ADMIN: הוספת תמונות להמחשה למתכונים בלי תמונה (ראו stockPhotos.js)
   const [filling, setFilling] = useState(false)
   const noPhoto = user.isAdmin ? recipes.filter(needsPhoto) : []
   const fillPhotos = async () => {
-    if (!window.confirm(`להוסיף תמונות ל-${noPhoto.length} מתכונים?`)) return
+    if (!window.confirm(t('photos.confirm', { n: noPhoto.length }))) return
     setFilling(true)
     let ok = 0
     for (const r of noPhoto) {
@@ -185,7 +185,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     }
     await load()
     setFilling(false)
-    showToast(`נוספו תמונות ל-${ok} מתוך ${noPhoto.length} מתכונים`, ok === noPhoto.length ? 'success' : 'error')
+    showToast(t('photos.done', { n: ok, total: noPhoto.length }), ok === noPhoto.length ? 'success' : 'error')
   }
 
   // ADMIN: אישור / דחייה של מתכון שממתין
@@ -346,6 +346,9 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
               onProfile={() => setProfileOpen(true)}
               onImport={() => fileInput.current?.click()}
               onExport={exportBooklet}
+              photosMissing={noPhoto.length}
+              fillingPhotos={filling}
+              onFillPhotos={fillPhotos}
               onLogout={onLogout}
             />
             <input
@@ -367,11 +370,6 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           </div>
           {view !== 'pending' && (
             <div className="page-actions">
-              {noPhoto.length > 0 && (
-                <button className="btn-primary" onClick={fillPhotos} disabled={filling}>
-                  {filling ? t('action.pleaseWait') : `🖼️ הוספת תמונות (${noPhoto.length})`}
-                </button>
-              )}
               <button className="btn-ghost" onClick={() => fileInput.current?.click()} disabled={importing}>
                 {importing ? t('action.pleaseWait') : t('action.importWord')}
               </button>

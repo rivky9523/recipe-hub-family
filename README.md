@@ -39,7 +39,7 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 **Adding recipes**
 - ✏️ Create, edit and delete recipes (owner or admin only)
 - 📄 **Import from Word (.docx)** — detects the title, ingredients, instructions, prep time, category and source, and saves automatically. One file can hold [several recipes](#importing-from-word)
-- 📷 **Photo upload** from a computer or phone (shrunk in the browser before upload), or an image link
+- 📷 **Photo upload** from a computer or phone (shrunk in the browser before upload), or an image link. An admin can add matching stock photos (linked from Wikimedia Commons) to recipes that have none, from the user menu
 - 👵 **"Whose recipe is it?"** — every recipe can credit its source, such as "Grandma Rachel", separately from the user who uploaded it
 - 🏷️ Categories: breads, cakes, cookies, desserts, chocolates, salads, stews — plus your own custom categories
 
