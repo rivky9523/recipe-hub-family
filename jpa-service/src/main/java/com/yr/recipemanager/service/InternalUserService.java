@@ -41,6 +41,11 @@ public class InternalUserService {
         if (username == null || username.isBlank() || rawPassword == null || rawPassword.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username and password are required");
         }
+        // "admin " עם רווח היה נראה כמו המנהלת, אבל הוא משתמש אחר
+        username = username.strip();
+        if (username.length() > 50) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username must be at most 50 characters");
+        }
         if (userRepository.findByUsername(username).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already taken");
         }

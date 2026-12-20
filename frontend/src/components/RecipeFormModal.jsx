@@ -68,17 +68,25 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
   const options = categories.includes(form.category) || form.category === NEW_CATEGORY
     ? categories : [...categories, form.category]
 
-  const submit = (e) => {
+  // לחיצה כפולה על "שמירה" לא תיצור את המתכון פעמיים
+  // (ref ולא רק state, כי כמה לחיצות מהירות קורות עוד לפני שהמסך מתעדכן)
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
+  const submit = async (e) => {
     e.preventDefault()
-    if (!form.title.trim()) return
+    if (savingRef.current || !form.title.trim()) return
     const category = form.category === NEW_CATEGORY ? newCategory.trim() : form.category
     if (!category) return
-    onSave({
+    savingRef.current = true
+    setSaving(true)
+    await onSave({
       ...recipe,
       ...form,
       category,
       prepTimeMinutes: form.prepTimeMinutes === '' ? null : Number(form.prepTimeMinutes),
     }, { imageFile, removeImage: removeImage && !!recipe.imageVersion })
+    savingRef.current = false
+    setSaving(false)
   }
 
   return (
@@ -91,7 +99,7 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
 
         <form onSubmit={submit} className="modal-body">
           <label>{t('form.title')}</label>
-          <input dir={textDir(form.title)} value={form.title} onChange={set('title')} autoFocus placeholder={t('form.titlePlaceholder')} />
+          <input dir={textDir(form.title)} value={form.title} onChange={set('title')} maxLength={150} autoFocus placeholder={t('form.titlePlaceholder')} />
 
           <label>{t('form.description')}</label>
           <input dir={textDir(form.description)} value={form.description} onChange={set('description')} placeholder={t('form.descPlaceholder')} />
@@ -169,7 +177,7 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
 
           <div className="modal-foot">
             <button type="button" className="btn-ghost" onClick={onClose}>{t('form.cancel')}</button>
-            <button type="submit" className="btn-primary">{isEdit ? t('form.save') : t('form.create')}</button>
+            <button type="submit" className="btn-primary" disabled={saving}>{isEdit ? t('form.save') : t('form.create')}</button>
           </div>
         </form>
       </div>

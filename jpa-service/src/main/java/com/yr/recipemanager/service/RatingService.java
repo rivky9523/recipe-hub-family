@@ -45,6 +45,12 @@ public class RatingService {
         log.info("User '{}' rated recipe {} with {} stars", username, recipeId, stars);
     }
 
+    /** כשמוחקים מתכון — מוחקים גם את הדירוגים שלו. */
+    @Transactional
+    public void deleteForRecipe(Long recipeId) {
+        ratingRepository.deleteByRecipeId(recipeId);
+    }
+
     /** ממלא לכל מתכון את הממוצע, מספר הדירוגים, והדירוג של המשתמש הנוכחי. */
     public void applyRatings(List<Recipe> recipes, String username) {
         if (recipes.isEmpty()) {

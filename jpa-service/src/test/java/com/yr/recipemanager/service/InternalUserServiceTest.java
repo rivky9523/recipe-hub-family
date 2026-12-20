@@ -82,4 +82,19 @@ class InternalUserServiceTest {
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("400");
     }
+
+    @Test
+    void register_stripsSpacesAroundUsername() {
+        when(userRepository.findByUsername("bob")).thenReturn(Optional.empty());
+        internalUserService.register(" bob ", "pw", null);
+        verify(userRepository).save(org.mockito.ArgumentMatchers.argThat(u -> u.getUsername().equals("bob")));
+    }
+
+    @Test
+    void register_tooLongUsername_throws400() {
+        assertThatThrownBy(() -> internalUserService.register("x".repeat(51), "pw", null))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("400");
+        verify(userRepository, never()).save(any());
+    }
 }

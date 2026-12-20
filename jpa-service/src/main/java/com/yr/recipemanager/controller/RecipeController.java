@@ -142,13 +142,17 @@ public class RecipeController {
         recipeService.deleteRecipe(id, role, username);
         imageService.deleteForRecipe(id);
         commentService.deleteForRecipe(id);
+        ratingService.deleteForRecipe(id);
+        favoriteService.deleteForRecipe(id);
         return "Recipe " + id + " deleted.";
     }
 
     @PostMapping("/{id}/favorite")
     public String addFavorite(
             @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-User-Name", required = false) String username) {
+        recipeService.getVisibleRecipe(id, role, username); // 404 למתכון שלא קיים או שאסור לראות
         favoriteService.addFavorite(username, id);
         return "Recipe " + id + " favorited.";
     }
@@ -165,7 +169,9 @@ public class RecipeController {
     public String rate(
             @PathVariable Long id,
             @Valid @RequestBody RatingRequest request,
+            @RequestHeader(value = "X-User-Role", required = false) String role,
             @RequestHeader(value = "X-User-Name", required = false) String username) {
+        recipeService.getVisibleRecipe(id, role, username); // 404 למתכון שלא קיים או שאסור לראות
         ratingService.rate(username, id, request.getStars());
         return "Recipe " + id + " rated " + request.getStars() + " stars.";
     }

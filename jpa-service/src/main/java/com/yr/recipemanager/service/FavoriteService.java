@@ -47,6 +47,12 @@ public class FavoriteService {
         log.info("User '{}' un-favorited recipe {}", username, recipeId);
     }
 
+    /** כשמוחקים מתכון — מורידים אותו מהמועדפים של כולם. */
+    @Transactional
+    public void deleteForRecipe(Long recipeId) {
+        userRepository.removeFavoriteFromAll(recipeId);
+    }
+
     private UserEntity requireUser(String username) {
         if (username == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing user identity");

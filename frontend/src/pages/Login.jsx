@@ -15,17 +15,22 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!username.trim() || !password.trim()) return
+    const name = username.trim()
+    if (!name || !password.trim()) return
     setLoading(true)
     try {
       const token = isRegister
-        ? await register(username, password)
-        : await login(username, password)
+        ? await register(name, password)
+        : await login(name, password)
       saveToken(token)
       if (isRegister) showToast(t('toast.accountCreated'), 'success')
       onLogin()
     } catch (err) {
-      if (isRegister && err.response?.status === 409) {
+      const status = err.response?.status
+      if (!status || status >= 500) {
+        // השרת לא ענה או עוד מתעורר — זו לא סיסמה שגויה
+        showToast(t('toast.serverBusy'), 'error')
+      } else if (isRegister && status === 409) {
         showToast(t('toast.usernameTaken'), 'error')
       } else if (isRegister) {
         showToast(t('toast.registrationFailed'), 'error')

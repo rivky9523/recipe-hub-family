@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -50,6 +52,10 @@ public class AuthController {
             String token = issueToken(req.getUsername(), req.getPassword());
             log.info("Login succeeded for user '{}'", req.getUsername());
             return ResponseEntity.ok(token);
+        } catch (InternalAuthenticationServiceException e) {
+            // שירות הנתונים לא ענה (למשל עוד מתעורר) — זו לא סיסמה שגויה
+            log.warn("Login for user '{}' failed: user service unavailable: {}", req.getUsername(), e.getMessage());
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Service is starting, try again");
         } catch (AuthenticationException e) {
             log.warn("Login failed for user '{}': {}", req.getUsername(), e.getMessage());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Login failed");
@@ -72,9 +78,12 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already taken");
         } catch (HttpClientErrorException.BadRequest e) {
             return ResponseEntity.badRequest().body("Username and password are required");
+        } catch (RestClientException e) {
+            log.warn("Registration of '{}' failed: user service unavailable: {}", req.getUsername(), e.getMessage());
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Service is starting, try again");
         }
         // התחברות אוטומטית אחרי הרשמה מוצלחת
-        String token = issueToken(req.getUsername(), req.getPassword());
+        String token = issueToken(req.getUsername().strip(), req.getPassword());
         log.info("Registered + logged in user '{}'", req.getUsername());
         return ResponseEntity.status(HttpStatus.CREATED).body(token);
     }
