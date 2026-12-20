@@ -199,6 +199,32 @@ input:focus, select:focus, textarea:focus {
 .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .img-preview { margin-top: 8px; width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
 
+/* ---------- בדיקת ייבוא מ-Word ---------- */
+.import-modal { max-width: 720px; display: flex; flex-direction: column; overflow: hidden; }
+.import-hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.import-list { list-style: none; margin: 0; padding: 0 22px; overflow-y: auto; flex: 1; }
+.import-list li { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.import-list li:last-child { border-bottom: none; }
+.import-list li.off .import-name, .import-list li.off .import-meta span { opacity: 0.45; }
+.import-row { display: flex; align-items: center; gap: 10px; }
+.import-row input[type='checkbox'] { width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
+.import-row .import-name { flex: 1; min-width: 0; font-weight: 600; }
+.import-row select { width: 130px; flex: none; }
+.import-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding-inline-start: 28px; font-size: 12.5px; color: var(--muted); }
+.import-meta button, .import-lines button { background: none; border: none; padding: 0; font-size: 12.5px; color: var(--brand); cursor: pointer; }
+.import-meta button:hover, .import-lines button:hover { text-decoration: underline; }
+.import-lines { margin: 10px 0 0; margin-inline-start: 28px; padding: 8px 12px; background: var(--hover); border-radius: 10px; font-size: 13.5px; }
+.import-lines div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 3px 0; }
+.import-lines .first { font-weight: 700; }
+.import-lines button { flex: none; opacity: 0.75; }
+.import-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border); }
+@media (max-width: 520px) {
+  .import-list { padding: 0 14px; }
+  .import-row { flex-wrap: wrap; }
+  .import-row .import-name { flex-basis: calc(100% - 45px); }
+  .import-row select { margin-inline-start: 28px; }
+}
+
 /* ---------- Detail modal ---------- */
 .detail-modal { max-width: 600px; padding: 0; }
 .detail-hero { position: relative; height: 260px; background: #ddd; }

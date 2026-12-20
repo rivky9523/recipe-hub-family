@@ -76,11 +76,11 @@ New registrations always create a regular user. These rules are enforced on the 
 
 The importer looks for headings such as `Ingredients:` / `מצרכים:` and `Instructions:` / `אופן הכנה:`. Lines such as `Recipe by:` / `המתכון של:` and `Category:` / `קטגוריה:` are recognized too.
 
-To put several recipes in one file, do one of the following:
-- Put a page break (Ctrl+Enter) or a line of `---` between recipes. This is the most reliable way.
-- Give each recipe its own `Ingredients:` heading, ideally with the recipe title in bold.
+One file can hold many recipes, even without any headings. The importer looks at each line (amount, ingredient, action or dish name) to find where a recipe starts, separates ingredients from instructions, and picks a category. This runs entirely in the browser.
 
-A recipe that continues onto a second page stays one recipe, as long as the file uses `Ingredients:` headings.
+When a file holds several recipes, a review screen opens before anything is saved. There you can fix names and categories, join recipes, or split one at any line.
+
+The detection is most reliable when recipe titles are in bold, or when there is an empty line, a page break or a `---` line between recipes.
 
 ## Running locally
 

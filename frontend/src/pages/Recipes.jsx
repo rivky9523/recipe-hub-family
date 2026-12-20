@@ -6,7 +6,8 @@ import RecipeDetailModal from '../components/RecipeDetailModal'
 import ProfileModal from '../components/ProfileModal'
 import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
-import { parseWordFile } from '../wordImport'
+import { parseRecipeText, readWordFile } from '../wordImport'
+import ImportPreviewModal from '../components/ImportPreviewModal'
 import { allCategories } from '../categories'
 import { isPending, isRejected, isPublished } from '../recipeRules'
 import { categoryColor, categoryEmoji } from '../categories'
@@ -200,45 +201,53 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     }
   }
 
-  // ייבוא מתכון מקובץ Word: מזהים את החלקים והקטגוריה ושומרים אוטומטית
+  // ייבוא מקובץ Word: מתכון אחד נשמר מיד; כמה מתכונים (או קובץ ארוך) עוברים קודם במסך בדיקה
+  const [importTexts, setImportTexts] = useState(null)
   const handleWordImport = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = '' // מאפשר לבחור שוב את אותו קובץ
     if (!file) return
     setImporting(true)
     try {
-      let list
-      try {
-        list = await parseWordFile(file) // מתכון אחד או כמה מתכונים מאותו קובץ
-      } catch (err) {
-        showToast(t(err.message === 'format' ? 'toast.importFormat' : 'toast.importReadFailed'), 'error')
-        return
-      }
-      const saved = []
-      for (const data of list) {
-        try {
-          saved.push(await recipesApi.create(data))
-        } catch {
-          // ממשיכים לשאר המתכונים; בסוף מדווחים כמה נשמרו
-        }
-      }
-      if (!saved.length) throw new Error('none saved')
-      const pendingNote = user.isAdmin ? '' : ` — ${t('toast.sentForApproval')}`
-      if (list.length === 1) {
-        showToast(t('toast.importSuccess', { title: saved[0].title, category: t(`cat.${saved[0].category}`) })
-          + pendingNote, 'success')
-      } else {
-        showToast(t(saved.length === list.length ? 'toast.importMany' : 'toast.importPartial',
-          { count: saved.length, total: list.length }) + pendingNote, saved.length === list.length ? 'success' : 'error')
-      }
-      await load()
-      if (!user.isAdmin) setView('mine') // כדי שהמשתמש יראה את המתכונים שלו שממתינים לאישור
-      if (saved.length === 1) setViewingId(saved[0].id)
-    } catch {
-      showToast(t('toast.saveFailed'), 'error')
+      const texts = await readWordFile(file)
+      if (texts.length > 1 || texts[0].split('\n').length > 40) setImportTexts(texts)
+      else await saveImported([{ id: 0, data: parseRecipeText(texts[0]) }])
+    } catch (err) {
+      showToast(t(err.message === 'format' ? 'toast.importFormat' : 'toast.importReadFailed'), 'error')
     } finally {
       setImporting(false)
     }
+  }
+
+  // שומר את המתכונים שיובאו ומחזיר את המזהים של אלה שנשמרו
+  const saveImported = async (batch) => {
+    setImporting(true)
+    const saved = []
+    for (const { id, data } of batch) {
+      try {
+        saved.push({ id, recipe: await recipesApi.create(data) })
+      } catch {
+        // ממשיכים לשאר המתכונים; בסוף מדווחים כמה נשמרו
+      }
+    }
+    setImporting(false)
+    const all = saved.length === batch.length
+    const pendingNote = user.isAdmin || !saved.length ? '' : ` — ${t('toast.sentForApproval')}`
+    if (!saved.length) showToast(t('toast.saveFailed'), 'error')
+    else if (batch.length === 1) {
+      const { title, category: cat } = saved[0].recipe
+      showToast(t('toast.importSuccess', { title, category: t(`cat.${cat}`) }) + pendingNote, 'success')
+    } else {
+      showToast(t(all ? 'toast.importMany' : 'toast.importPartial', { count: saved.length, total: batch.length }) + pendingNote,
+        all ? 'success' : 'error')
+    }
+    if (saved.length) {
+      await load()
+      if (!user.isAdmin) setView('mine') // כדי שהמשתמש יראה את המתכונים שלו שממתינים לאישור
+      if (batch.length === 1) setViewingId(saved[0].recipe.id)
+    }
+    if (all) setImportTexts(null)
+    return saved.map((x) => x.id)
   }
 
   const handleDelete = async (recipe) => {
@@ -473,6 +482,16 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           isAdmin={user.isAdmin}
           onSave={handleSave}
           onClose={() => setEditing(null)}
+        />
+      )}
+
+      {importTexts && (
+        <ImportPreviewModal
+          texts={importTexts}
+          categories={formCategories}
+          saving={importing}
+          onSave={saveImported}
+          onClose={() => setImportTexts(null)}
         />
       )}
 
