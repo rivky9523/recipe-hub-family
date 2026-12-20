@@ -262,6 +262,29 @@ input:focus, select:focus, textarea:focus {
 .btn-mini:hover { background: var(--hover-accent); }
 .btn-mini.danger:hover { background: rgba(239,68,68,0.12); border-color: var(--danger); color: var(--danger); }
 
+/* --- ניהול משתמשים (מנהל) --- */
+.users-modal { max-width: 640px; }
+.users-modal .modal-body { gap: 0; }
+.users-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.users-top input { flex: 1; }
+.users-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.users-list { list-style: none; padding: 0; margin: 0; }
+.users-list li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.users-list li:last-child { border-bottom: none; }
+.users-list li.is-blocked .avatar, .users-list li.is-blocked strong { opacity: 0.5; }
+.users-list .avatar { flex-shrink: 0; }
+.ul-info { flex: 1; min-width: 0; }
+.ul-info strong { display: block; overflow-wrap: anywhere; }
+.ul-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.ul-blocked { color: var(--danger); font-weight: 700; }
+.ul-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.ul-you { color: var(--muted); font-size: 12px; }
+.btn-mini:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 520px) {
+  .users-list li { flex-wrap: wrap; }
+  .ul-actions { width: 100%; justify-content: flex-end; }
+}
+
 /* ---------- Pagination ---------- */
 .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 32px; flex-wrap: wrap; }
 .page-num { min-width: 38px; height: 38px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; font-weight: 600; transition: background 0.12s; }

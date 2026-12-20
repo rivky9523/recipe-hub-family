@@ -5,6 +5,7 @@ import RecipeFormModal from '../components/RecipeFormModal'
 import RecipeDetailModal from '../components/RecipeDetailModal'
 import RecipeComments, { CommentList } from '../components/Comments'
 import ProfileModal from '../components/ProfileModal'
+import UsersModal from '../components/UsersModal'
 import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
 import { parseRecipeText, readWordFile, splitSavedRecipe } from '../wordImport'
@@ -49,6 +50,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   const [kitchen, setKitchen] = useState('') // מה יש לי במטבח
   const [page, setPage] = useState(1)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [usersOpen, setUsersOpen] = useState(false)
   const [editing, setEditing] = useState(null) // recipe object, or {} for new, or null = closed
   const [viewingId, setViewingId] = useState(null) // id של המתכון בתצוגת פירוט
   const [importing, setImporting] = useState(false)
@@ -421,6 +423,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
               photosMissing={noPhoto.length}
               fillingPhotos={filling}
               onFillPhotos={fillPhotos}
+              onUsers={() => setUsersOpen(true)}
               onLogout={onLogout}
             />
             <input
@@ -644,6 +647,16 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
       )}
 
       {dialog}
+
+      {usersOpen && (
+        <UsersModal
+          me={user.username}
+          ask={ask}
+          showToast={showToast}
+          onChanged={load}
+          onClose={() => setUsersOpen(false)}
+        />
+      )}
 
       {profileOpen && (
         <ProfileModal

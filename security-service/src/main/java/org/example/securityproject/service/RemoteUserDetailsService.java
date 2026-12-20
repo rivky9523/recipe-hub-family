@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class RemoteUserDetailsService implements UserDetailsService {
+    public static final String BLOCKED = "BLOCKED";
+
     private  WebClient webClient;
 
     // ה-URL נלקח מתוך application.yml (למשל: http://jpa-service:8082)
@@ -41,14 +43,16 @@ public class RemoteUserDetailsService implements UserDetailsService {
                // return null;
             }
 
-            // המרת התפקידים (Roles) לאובייקטים שספרינג סקיוריטי מבין
-            return new User(
-                    userDto.getUsername(),
-                    userDto.getPassword(),
-                    userDto.getRoles().stream()
-                            .map(SimpleGrantedAuthority::new)
-                            .collect(Collectors.toList())
-            );
+            // המרת התפקידים (Roles) לאובייקטים שספרינג סקיוריטי מבין.
+            // משתמש חסום מסומן ב-BLOCKED; AuthController בודק את זה רק אחרי שהסיסמה נכונה,
+            // כדי שמי שלא יודע את הסיסמה לא יגלה שהחשבון חסום.
+            var authorities = userDto.getRoles().stream()
+                    .map(SimpleGrantedAuthority::new)
+                    .collect(Collectors.toList());
+            if (userDto.isBlocked()) {
+                authorities.add(new SimpleGrantedAuthority(BLOCKED));
+            }
+            return new User(userDto.getUsername(), userDto.getPassword(), authorities);
 
         } catch (WebClientResponseException.NotFound e) {
             throw new UsernameNotFoundException("User not found in JPA service: " + username);

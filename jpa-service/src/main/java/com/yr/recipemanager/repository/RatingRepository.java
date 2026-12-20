@@ -14,4 +14,6 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
     Optional<Rating> findByRecipeIdAndUsername(Long recipeId, String username);
 
     void deleteByRecipeId(Long recipeId);
+
+    void deleteByUsername(String username);
 }

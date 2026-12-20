@@ -146,7 +146,8 @@ public class RecipeGatewayController {
         return forward(HttpMethod.DELETE, "/api/recipes/comments/" + commentId, null, auth);
     }
 
-    private ResponseEntity<byte[]> forward(HttpMethod method, String path, byte[] body, Authentication auth) {
+    // גם UserGatewayController משתמש בזה
+    ResponseEntity<byte[]> forward(HttpMethod method, String path, byte[] body, Authentication auth) {
         return forward(method, path, body, auth, MediaType.APPLICATION_JSON);
     }
 

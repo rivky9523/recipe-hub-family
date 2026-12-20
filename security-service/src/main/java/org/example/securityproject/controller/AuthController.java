@@ -10,6 +10,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
+import org.example.securityproject.service.RemoteUserDetailsService;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -52,6 +54,9 @@ public class AuthController {
             String token = issueToken(req.getUsername(), req.getPassword());
             log.info("Login succeeded for user '{}'", req.getUsername());
             return ResponseEntity.ok(token);
+        } catch (DisabledException e) {
+            log.warn("Login refused for blocked user '{}'", req.getUsername());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Account blocked");
         } catch (InternalAuthenticationServiceException e) {
             // שירות הנתונים לא ענה (למשל עוד מתעורר) — זו לא סיסמה שגויה
             log.warn("Login for user '{}' failed: user service unavailable: {}", req.getUsername(), e.getMessage());
@@ -92,6 +97,10 @@ public class AuthController {
     private String issueToken(String username, String password) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(username, password));
+        if (authentication.getAuthorities().stream()
+                .anyMatch(a -> RemoteUserDetailsService.BLOCKED.equals(a.getAuthority()))) {
+            throw new DisabledException("Account blocked");
+        }
         String role = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .filter("ROLE_ADMIN"::equals)

@@ -122,6 +122,7 @@ public class DataSeeder implements CommandLineRunner {
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(rawPassword));
         user.setRoles(roles);
+        user.setCreatedAt(java.time.Instant.now());
         userRepository.save(user);
         log.info("Seeded user '{}' with roles {}", username, roles);
     }

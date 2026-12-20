@@ -33,7 +33,7 @@ public class InternalUserService {
                 });
 
         log.info("Returning auth details for user '{}'", username);
-        return new UserAuthDto(user.getUsername(), user.getPassword(), user.getRoles());
+        return new UserAuthDto(user.getUsername(), user.getPassword(), user.getRoles(), user.isBlockedUser());
     }
 
     /** הרשמת משתמש חדש: מצפין את הסיסמה ושומר. ברירת מחדל ROLE_USER. */
@@ -53,6 +53,7 @@ public class InternalUserService {
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(rawPassword));
         user.setRoles(roles == null || roles.isEmpty() ? List.of("ROLE_USER") : roles);
+        user.setCreatedAt(java.time.Instant.now());
         userRepository.save(user);
         log.info("Registered new user '{}'", username);
     }

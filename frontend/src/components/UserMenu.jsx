@@ -3,7 +3,7 @@ import Avatar from './Avatar'
 import { useLang } from '../i18n.jsx'
 
 // תפריט המשתמש בפינה: פרופיל, ייבוא/ייצוא, ערכת נושא והתנתקות — במקום שורת כפתורים עמוסה
-export default function UserMenu({ user, theme, importing, onToggleTheme, onProfile, onImport, onExport, onLogout, photosMissing = 0, fillingPhotos, onFillPhotos }) {
+export default function UserMenu({ user, theme, importing, onToggleTheme, onProfile, onImport, onExport, onLogout, photosMissing = 0, fillingPhotos, onFillPhotos, onUsers }) {
   const { t } = useLang()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -49,6 +49,7 @@ export default function UserMenu({ user, theme, importing, onToggleTheme, onProf
             </div>
           </div>
           <button role="menuitem" onClick={run(onProfile)}>👤 {t('menu.profile')}</button>
+          {user.isAdmin && <button role="menuitem" onClick={run(onUsers)}>👥 {t('menu.users')}</button>}
           <button role="menuitem" onClick={run(onImport)} disabled={importing}>📄 {t('menu.import')}</button>
           <button role="menuitem" onClick={run(onExport)}>📚 {t('booklet.button')}</button>
           {photosMissing > 0 && (

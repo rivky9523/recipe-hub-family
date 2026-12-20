@@ -17,4 +17,9 @@ public class UserAuthDto {
     private String username;
     private String password; // ה-hash המוצפן מה-DB
     private List<String> roles;
+    private boolean blocked; // חסום על ידי המנהל — ה-security-service לא ינפיק לו התחברות
+
+    public UserAuthDto(String username, String password, List<String> roles) {
+        this(username, password, roles, false);
+    }
 }

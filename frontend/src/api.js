@@ -72,4 +72,12 @@ export const commentsApi = {
   remove: (id) => api.delete(`/api/recipes/comments/${id}`).then((r) => r.data),
 }
 
+// ניהול משתמשים — מנהל בלבד
+export const usersApi = {
+  list: () => api.get('/api/users').then((r) => r.data),
+  block: (id) => api.put(`/api/users/${id}/block`).then((r) => r.data),
+  unblock: (id) => api.put(`/api/users/${id}/unblock`).then((r) => r.data),
+  remove: (id) => api.delete(`/api/users/${id}`).then((r) => r.data),
+}
+
 export default api

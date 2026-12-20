@@ -30,6 +30,8 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
       if (!status || status >= 500) {
         // השרת לא ענה או עוד מתעורר — זו לא סיסמה שגויה
         showToast(t('toast.serverBusy'), 'error')
+      } else if (!isRegister && status === 403) {
+        showToast(t('toast.accountBlocked'), 'error')
       } else if (isRegister && status === 409) {
         showToast(t('toast.usernameTaken'), 'error')
       } else if (isRegister) {

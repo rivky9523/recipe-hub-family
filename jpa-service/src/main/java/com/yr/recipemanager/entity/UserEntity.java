@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -48,4 +49,15 @@ public class UserEntity {
     @CollectionTable(name = "user_favorites", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "recipe_id")
     private Set<Long> favorites = new HashSet<>();
+
+    // חסום על ידי המנהל: לא יכול להתחבר או לפעול באתר. null (משתמשים ישנים) = לא חסום
+    private Boolean blocked;
+
+    // מתי נרשם. null אצל משתמשים שנרשמו לפני שהתאריך נשמר
+    @Column(name = "created_at")
+    private Instant createdAt;
+
+    public boolean isBlockedUser() {
+        return Boolean.TRUE.equals(blocked);
+    }
 }

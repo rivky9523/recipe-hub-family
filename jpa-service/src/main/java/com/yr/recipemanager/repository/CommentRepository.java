@@ -10,4 +10,6 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     List<Comment> findAllByOrderByCreatedAtDesc();
 
     void deleteByRecipeId(Long recipeId);
+
+    void deleteByUsername(String username);
 }

@@ -16,5 +16,9 @@ public class UserAuthDto {
     public List<String> getRoles() { return roles; }
     public void setRoles(List<String> roles) { this.roles = roles; }
 
+    private boolean blocked; // חסום על ידי המנהל
+    public boolean isBlocked() { return blocked; }
+    public void setBlocked(boolean blocked) { this.blocked = blocked; }
+
 
 }
