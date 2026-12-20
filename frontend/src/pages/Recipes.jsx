@@ -7,7 +7,7 @@ import RecipeComments, { CommentList } from '../components/Comments'
 import ProfileModal from '../components/ProfileModal'
 import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
-import { isPdf, parseRecipeText, readRecipeFile, splitSavedRecipe } from '../wordImport'
+import { parseRecipeText, readWordFile, splitSavedRecipe } from '../wordImport'
 import ImportPreviewModal from '../components/ImportPreviewModal'
 import { allCategories } from '../categories'
 import { isPending, isRejected, isPublished } from '../recipeRules'
@@ -272,19 +272,19 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     if (id === 'comments' || id === 'pending') loadComments() // תגובות חדשות מופיעות בלי לרענן את האתר
   }
 
-  // ייבוא מקובץ Word או PDF: מתכון אחד נשמר מיד; כמה מתכונים, קובץ ארוך או PDF עוברים קודם במסך בדיקה
+  // ייבוא מקובץ Word: מתכון אחד נשמר מיד; כמה מתכונים (או קובץ ארוך) עוברים קודם במסך בדיקה
   const [importTexts, setImportTexts] = useState(null)
-  const handleImport = async (e) => {
+  const handleWordImport = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = '' // מאפשר לבחור שוב את אותו קובץ
     if (!file) return
     setImporting(true)
     try {
-      const texts = await readRecipeFile(file)
-      if (isPdf(file) || texts.length > 1 || texts[0].split('\n').length > 40) setImportTexts(texts)
+      const texts = await readWordFile(file)
+      if (texts.length > 1 || texts[0].split('\n').length > 40) setImportTexts(texts)
       else await saveImported([{ id: 0, data: parseRecipeText(texts[0]) }])
     } catch (err) {
-      showToast(t({ format: 'toast.importFormat', scanned: 'toast.importScanned' }[err.message] || 'toast.importReadFailed'), 'error')
+      showToast(t(err.message === 'format' ? 'toast.importFormat' : 'toast.importReadFailed'), 'error')
     } finally {
       setImporting(false)
     }
@@ -426,9 +426,9 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
             <input
               ref={fileInput}
               type="file"
-              accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
+              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               style={{ display: 'none' }}
-              onChange={handleImport}
+              onChange={handleWordImport}
             />
           </div>
         </div>

@@ -187,33 +187,10 @@ export function splitSavedRecipe(recipe) {
   return texts
 }
 
-export const isPdf = (file) => /\.pdf$/i.test(file.name)
-
-/** מחזיר את הטקסט של כל מתכון בקובץ Word או PDF (אחד או יותר). */
-export async function readRecipeFile(file) {
-  if (!isPdf(file) && !/\.docx$/i.test(file.name)) throw new Error('format')
-  const texts = splitRecipeBlocks(isPdf(file) ? await pdfBlocks(file) : await wordBlocks(file))
-  if (!texts.length) throw new Error('empty')
-  return texts
-}
-
-// הספריות נטענות רק כשמייבאים קובץ, כדי לא להכביד על האתר
-async function pdfBlocks(file) {
-  const [pdfjs, { default: PdfWorker }, { readPdfBlocks }] = await Promise.all([
-    import('pdfjs-dist/legacy/build/pdf.min.mjs'),
-    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker'),
-    import('./pdfText'),
-  ])
-  const worker = new PdfWorker()
-  pdfjs.GlobalWorkerOptions.workerPort = worker
-  try {
-    return await readPdfBlocks(pdfjs, new Uint8Array(await file.arrayBuffer()))
-  } finally {
-    worker.terminate()
-  }
-}
-
-async function wordBlocks(file) {
+/** מחזיר את הטקסט של כל מתכון בקובץ (אחד או יותר). */
+export async function readWordFile(file) {
+  if (!/\.docx$/i.test(file.name)) throw new Error('format')
+  // טעינה עצלה: הספרייה נטענת רק כשמייבאים קובץ
   const mammoth = (await import('mammoth/mammoth.browser.js')).default
   const { value } = await mammoth.convertToHtml(
     { arrayBuffer: await file.arrayBuffer() },
@@ -223,5 +200,7 @@ async function wordBlocks(file) {
       convertImage: mammoth.images.imgElement(() => ({ src: '' })),
     },
   )
-  return htmlToBlocks(value)
+  const texts = splitRecipeBlocks(htmlToBlocks(value))
+  if (!texts.length) throw new Error('empty')
+  return texts
 }

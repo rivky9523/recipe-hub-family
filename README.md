@@ -40,7 +40,7 @@ The category screen is from the live site; the recipe, comments and dark mode sc
 
 **Adding recipes**
 - ✏️ Create, edit and delete recipes (owner or admin only)
-- 📄 **Import from Word (.docx) or PDF** — detects the title, ingredients, instructions, prep time, category and source, and saves automatically. One file can hold [several recipes](#importing-from-word-or-pdf)
+- 📄 **Import from Word (.docx)** — detects the title, ingredients, instructions, prep time, category and source, and saves automatically. One file can hold [several recipes](#importing-from-word)
 - 📷 **Photo upload** from a computer or phone (shrunk in the browser before upload), or an image link. An admin can add matching stock photos (linked from Wikimedia Commons) to recipes that have none, from the user menu
 - 👵 **"Whose recipe is it?"** — every recipe can credit its source, such as "Grandma Rachel", separately from the user who uploaded it
 - 🏷️ Categories: breads, cakes, cookies, desserts, chocolates, salads, stews — plus your own custom categories
@@ -77,9 +77,7 @@ The category screen is from the live site; the recipe, comments and dark mode sc
 
 New registrations always create a regular user. These rules are enforced on the server, not only in the interface.
 
-## Importing from Word or PDF
-
-A PDF must contain real text: scanned or photographed pages are not supported. PDF files always open the review screen before saving, and are read in the browser without being sent to any other service.
+## Importing from Word
 
 The importer looks for headings such as `Ingredients:` / `מצרכים:` and `Instructions:` / `אופן הכנה:`. Lines such as `Recipe by:` / `המתכון של:` and `Category:` / `קטגוריה:` are recognized too.
 
