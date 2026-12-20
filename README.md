@@ -168,6 +168,6 @@ Vite forwards `/api` and `/auth` to port 8081, so no CORS setup is needed.
 
 ## 👩‍💻 Author
 
-Rivky Peretz
+Rivka Peretz
 [GitHub](https://github.com/rivky9523)
 [Email](mailto:r0548551732@gmail.com)
