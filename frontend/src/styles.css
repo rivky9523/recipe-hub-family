@@ -119,7 +119,7 @@ input:focus, select:focus, textarea:focus {
 /* RTL */
 [dir='rtl'] .toast-stack { right: auto; left: 24px; }
 [dir='rtl'] .card-desc, [dir='rtl'] .detail-desc,
-[dir='rtl'] .detail-section p, [dir='rtl'] .card-section p { text-align: right; }
+[dir='rtl'] .detail-section p, [dir='rtl'] .card-section p { text-align: start; }
 
 .switch-mode { margin-top: 20px; font-size: 13px; color: var(--muted); }
 .switch-mode button { background: none; border: none; color: var(--brand); font-weight: 600; cursor: pointer; font-size: 13px; padding: 0; }

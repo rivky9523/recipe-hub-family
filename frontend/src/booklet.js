@@ -1,6 +1,7 @@
 import { LANGUAGES } from './i18n.jsx'
 import { BUILTIN_CATEGORIES } from './categories'
 import { imageSrc } from './imageTools'
+import { textDir } from './textDir'
 
 // חוברת מתכונים להדפסה / שמירה כ-PDF: עמוד שער, תוכן עניינים לפי קטגוריות,
 // וכל מתכון בעמוד משלו.
@@ -52,6 +53,7 @@ export function printBooklet(recipes, t, lang, bookTitle) {
     </div>`).join('')
 
   const pages = numbered.map(([category, list]) => list.map(({ r, num }) => {
+    const rdir = textDir(r.title, r.description, r.ingredients, r.instructions) || dir
     const time = r.prepTimeMinutes != null ? `⏱ ${esc(t('card.minutes', { n: r.prepTimeMinutes }))}` : ''
     return `
     <section class="recipe" id="r${num}">
@@ -59,14 +61,14 @@ export function printBooklet(recipes, t, lang, bookTitle) {
         <span class="badge">${esc(t(`cat.${category}`))}</span>
         <span class="num-big">${num}</span>
       </div>
-      <h2>${esc(r.title)}</h2>
+      <h2 dir="${rdir}">${esc(r.title)}</h2>
       <div class="meta">
         ${r.source ? `<span>📖 ${esc(t('card.source', { source: r.source }))}</span>` : ''}
         ${time ? `<span>${time}</span>` : ''}
       </div>
       ${imageSrc(r) ? `<img src="${esc(new URL(imageSrc(r), window.location.href).href)}" alt="" onerror="this.remove()">` : ''}
-      ${r.description ? `<p class="desc">${esc(r.description)}</p>` : ''}
-      <div class="cols">
+      ${r.description ? `<p class="desc" dir="${rdir}">${esc(r.description)}</p>` : ''}
+      <div class="cols" dir="${rdir}">
         ${r.ingredients ? `<div class="ing"><h4>${esc(t('card.ingredients'))}</h4><p>${esc(r.ingredients)}</p></div>` : ''}
         ${r.instructions ? `<div class="ins"><h4>${esc(t('card.instructions'))}</h4><p>${esc(r.instructions)}</p></div>` : ''}
       </div>

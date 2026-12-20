@@ -3,6 +3,7 @@ import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
 import { imageSrc } from '../imageTools'
 import { categoryColor, categoryEmoji } from '../categories'
+import { textDir } from '../textDir'
 import { isPending, isRejected } from '../recipeRules'
 
 
@@ -64,7 +65,7 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, m
       </div>
 
       <div className="card-body">
-        <h3 className="card-title" onClick={() => onView(recipe)}>{recipe.title}</h3>
+        <h3 className="card-title" dir={textDir(recipe.title, recipe.description)} onClick={() => onView(recipe)}>{recipe.title}</h3>
         <StarRating
           average={recipe.averageRating || 0}
           count={recipe.ratingCount || 0}
@@ -75,7 +76,7 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, m
         {matchCount > 0 && (
           <p className="kitchen-match">🧺 {t('card.kitchenMatch', { n: matchCount, total: kitchenTotal })}</p>
         )}
-        {recipe.description && <p className="card-desc">{recipe.description}</p>}
+        {recipe.description && <p className="card-desc" dir={textDir(recipe.title, recipe.description)}>{recipe.description}</p>}
         <div className="card-foot">
           <span className="owner">{t('card.by', { owner: recipe.owner || '—' })}</span>
           <button className="card-view" onClick={() => onView(recipe)}>{t('card.view')}</button>

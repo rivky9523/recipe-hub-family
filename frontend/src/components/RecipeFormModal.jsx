@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { textDir } from '../textDir'
 import { useLang } from '../i18n.jsx'
 import { imageSrc, shrinkImage } from '../imageTools'
 
@@ -90,10 +91,10 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
 
         <form onSubmit={submit} className="modal-body">
           <label>{t('form.title')}</label>
-          <input value={form.title} onChange={set('title')} autoFocus placeholder={t('form.titlePlaceholder')} />
+          <input dir={textDir(form.title)} value={form.title} onChange={set('title')} autoFocus placeholder={t('form.titlePlaceholder')} />
 
           <label>{t('form.description')}</label>
-          <input value={form.description} onChange={set('description')} placeholder={t('form.descPlaceholder')} />
+          <input dir={textDir(form.description)} value={form.description} onChange={set('description')} placeholder={t('form.descPlaceholder')} />
 
           <label>{t('form.source')}</label>
           <input value={form.source} onChange={set('source')} maxLength={100} placeholder={t('form.sourcePlaceholder')} />
@@ -157,11 +158,11 @@ export default function RecipeFormModal({ recipe, categories, isAdmin, onSave, o
           </div>
 
           <label>{t('form.ingredients')}</label>
-          <textarea rows="3" value={form.ingredients} onChange={set('ingredients')}
+          <textarea rows="3" dir={textDir(form.ingredients)} value={form.ingredients} onChange={set('ingredients')}
             placeholder={t('form.ingredientsPlaceholder')} />
 
           <label>{t('form.instructions')}</label>
-          <textarea rows="4" value={form.instructions} onChange={set('instructions')}
+          <textarea rows="4" dir={textDir(form.instructions)} value={form.instructions} onChange={set('instructions')}
             placeholder={t('form.instructionsPlaceholder')} />
 
           {!isAdmin && <p className="form-note">⏳ {t('form.approvalNote')}</p>}

@@ -1,5 +1,6 @@
 import { LANGUAGES } from './i18n.jsx'
 import { imageSrc } from './imageTools'
+import { textDir } from './textDir'
 
 // פותח חלון הדפסה נקי למתכון (מתורגם). מהדיאלוג אפשר "Save as PDF".
 function esc(s) {
@@ -15,6 +16,7 @@ export function printRecipe(recipe, t, lang = 'en') {
     return
   }
   const dir = (LANGUAGES.find((l) => l.code === lang) || {}).dir || 'ltr'
+  const rdir = textDir(recipe.title, recipe.description, recipe.ingredients, recipe.instructions) || dir
   const stars = recipe.ratingCount > 0
     ? `${'★'.repeat(Math.round(recipe.averageRating))} ${recipe.averageRating.toFixed(1)} (${recipe.ratingCount})`
     : t('card.noRatings')
@@ -35,16 +37,16 @@ export function printRecipe(recipe, t, lang = 'en') {
   p { white-space: pre-line; line-height: 1.6; }
   .foot { margin-top: 36px; color: #9ca3af; font-size: 12px; border-top: 1px solid #e5e7eb; padding-top: 12px; }
 </style></head><body>
-  <h1>${esc(recipe.title)}</h1>
+  <h1 dir="${rdir}">${esc(recipe.title)}</h1>
   <div class="meta">
     ${cat ? `<span class="badge">${esc(cat)}</span>` : ''}
     ${time ? `⏱ ${esc(time)} · ` : ''}${esc(stars)} · ${esc(by)}
   </div>
   ${recipe.source ? `<p><strong>📖 ${esc(t('card.source', { source: recipe.source }))}</strong></p>` : ''}
   ${imageSrc(recipe) ? `<img src="${esc(new URL(imageSrc(recipe), window.location.href).href)}" alt="">` : ''}
-  ${recipe.description ? `<p>${esc(recipe.description)}</p>` : ''}
-  ${recipe.ingredients ? `<h2>${esc(t('card.ingredients'))}</h2><p>${esc(recipe.ingredients)}</p>` : ''}
-  ${recipe.instructions ? `<h2>${esc(t('card.instructions'))}</h2><p>${esc(recipe.instructions)}</p>` : ''}
+  ${recipe.description ? `<p dir="${rdir}">${esc(recipe.description)}</p>` : ''}
+  ${recipe.ingredients ? `<h2 dir="${rdir}">${esc(t('card.ingredients'))}</h2><p dir="${rdir}">${esc(recipe.ingredients)}</p>` : ''}
+  ${recipe.instructions ? `<h2 dir="${rdir}">${esc(t('card.instructions'))}</h2><p dir="${rdir}">${esc(recipe.instructions)}</p>` : ''}
   <div class="foot">🍳 Recipe Hub</div>
   <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };</script>
 </body></html>`)

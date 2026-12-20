@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
 import { imageSrc } from '../imageTools'
-import { categoryColor } from '../categories'
+import { categoryColor, categoryEmoji } from '../categories'
+import { textDir } from '../textDir'
 import { isPending, isRejected } from '../recipeRules'
 
 
@@ -14,6 +15,8 @@ function foodFallback(recipe) {
 export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprove, onReject, onClose, onEdit, onDelete, onToggleFavorite, onRate, onPrint }) {
   const { t } = useLang()
   const color = categoryColor(recipe.category)
+  // כיוון אחד לכל המתכון, כדי שהחלקים שלו יהיו מיושרים לאותו צד
+  const dir = textDir(recipe.title, recipe.description, recipe.ingredients, recipe.instructions)
   const fallback = foodFallback(recipe)
   const [src, setSrc] = useState(imageSrc(recipe) || fallback)
   const [failed, setFailed] = useState(false)
@@ -36,7 +39,7 @@ export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprov
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal detail-modal" onClick={(e) => e.stopPropagation()}>
         <div className="detail-hero" style={failed ? { background: `linear-gradient(135deg, ${color}, #6366f1)` } : undefined}>
-          {failed ? <span className="detail-hero-emoji">🍽️</span>
+          {failed ? <span className="detail-hero-emoji">{categoryEmoji(recipe.category)}</span>
             : <img src={src} alt={recipe.title} onError={onImgError} />}
           <button className="detail-close" onClick={onClose} aria-label="Close dialog">✕</button>
           <button
@@ -54,7 +57,7 @@ export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprov
         </div>
 
         <div className="detail-body">
-          <h2 className="detail-title">{recipe.title}</h2>
+          <h2 className="detail-title" dir={dir}>{recipe.title}</h2>
           <div className="detail-sub">
             <StarRating
               average={recipe.averageRating || 0}
@@ -81,16 +84,16 @@ export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprov
             </div>
           )}
           {recipe.source && <p className="card-source">📖 {t('card.source', { source: recipe.source })}</p>}
-          {recipe.description && <p className="detail-desc">{recipe.description}</p>}
+          {recipe.description && <p className="detail-desc" dir={dir}>{recipe.description}</p>}
 
           {recipe.ingredients && (
-            <section className="detail-section">
+            <section className="detail-section" dir={dir}>
               <h3>{t('card.ingredients')}</h3>
               <p>{recipe.ingredients}</p>
             </section>
           )}
           {recipe.instructions && (
-            <section className="detail-section">
+            <section className="detail-section" dir={dir}>
               <h3>{t('card.instructions')}</h3>
               <p>{recipe.instructions}</p>
             </section>
