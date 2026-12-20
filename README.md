@@ -1,45 +1,88 @@
 # 🍳 Recipe Hub — Microservices + React
 
-A full-featured recipe management application, built as microservices with a React frontend.
+A family recipe site for collecting, sharing and printing recipes, built as microservices with a React frontend. Available in Hebrew and English.
+
+**🌐 Live site: https://recipehub-60f04b.onrender.com**
+
+> The site runs on a free hosting plan, so the servers go to sleep after about 15 minutes without visitors. The first visit after that can take a minute or two; after that it is fast.
 
 ```
-                    ┌─────────────┐
-  Browser  ───────► │  frontend   │  React + nginx        :3000
-                    │  (React)    │
-                    └──────┬──────┘
-                           │  /api , /auth
-                    ┌──────▼──────────┐
-                    │ security-service│  JWT + gateway       :8081
-                    │   (gateway)     │
-                    └──────┬──────────┘
-                           │  X-User-Name / X-User-Role (internal)
-                    ┌──────▼──────┐
-                    │ jpa-service │  Users + Recipes CRUD   :8082 (internal only)
-                    └──────┬──────┘
-                           │
-                    ┌──────▼──────┐
-                    │ postgres-db │                         :5432
-                    └─────────────┘
+                    ┌──────────────────┐
+  Browser  ───────► │     frontend     │  React (Vite)            :3000
+                    └────────┬─────────┘
+                             │  /api , /auth
+                    ┌────────▼─────────┐
+                    │ security-service │  JWT + gateway           :8081
+                    └────────┬─────────┘
+                             │  X-User-Name / X-User-Role / X-Internal-Key
+                    ┌────────▼─────────┐
+                    │   jpa-service    │  Users, recipes, images  :8082
+                    └────────┬─────────┘
+                             │
+                    ┌────────▼─────────┐
+                    │    PostgreSQL    │  Docker locally, Neon in the cloud
+                    └──────────────────┘
 ```
 
 ## Screenshots
 
-| Login | Recipe list |
+| Home / login | Recipe list |
 |:---:|:---:|
 | ![Login screen](docs/screenshots/login.png) | ![Recipe list](docs/screenshots/recipes-light.png) |
-| **Recipe view + PDF export** | **Dark mode** |
-| ![Recipe detail](docs/screenshots/recipe-detail.png) | ![Dark mode](docs/screenshots/recipes-dark.png) |
+| **Recipe view** | **Approval feed (admin)** |
+| ![Recipe detail](docs/screenshots/recipe-detail.png) | ![Approval feed](docs/screenshots/approval.png) |
+| **Dark mode** | |
+| ![Dark mode](docs/screenshots/recipes-dark.png) | |
 
-## Services
+## Features
 
-| Service | Port | Role |
-|---|---|---|
-| **frontend** | 3000 | React site (Vite). Login, browse recipes, create/edit/delete. nginx serves the build and proxies to the gateway. |
-| **security-service** | 8081 | The single entry point. login → JWT, JWT validation, and forwards `/api/recipes` requests to jpa-service with the user's identity. No database. |
-| **jpa-service** | 8082 (internal) | Data layer: `users` (authentication) and `recipes` (ownership-based CRUD). Exposed only on the internal network. |
-| **postgres-db** | 5432 | The database. |
+**Adding recipes**
+- ✏️ Create, edit and delete recipes (owner or admin only)
+- 📄 **Import from Word (.docx)** — detects the title, ingredients, instructions, prep time, category and source, and saves automatically. One file can hold [several recipes](#importing-from-word)
+- 📷 **Photo upload** from a computer or phone (shrunk in the browser before upload), or an image link
+- 👵 **"Whose recipe is it?"** — every recipe can credit its source, such as "Grandma Rachel", separately from the user who uploaded it
+- 🏷️ Categories: breads, cakes, cookies, desserts, chocolates, salads, stews — plus your own custom categories
 
-## Running (recommended way)
+**Finding recipes**
+- 🧺 **"What's in my kitchen?"** — type the ingredients you have and get matching recipes
+- 🔍 Free-text search, and filters by category and by source
+- ❤️ Favorites and ⭐ 1–5 star ratings
+
+**Printing**
+- 📚 **Recipe booklet** — export the recipes on screen as a booklet with a cover, a table of contents and a page per recipe
+- 🖨️ Print a single recipe, or save it as PDF from the browser
+
+**Users and moderation**
+- 🔐 Registration and login with JWT (passwords hashed with BCrypt)
+- ✅ **Admin approval** — recipes from regular users are published only after an admin approves them
+
+**Interface**
+- 🌐 Hebrew (right-to-left) and English
+- 🌙 Dark mode, and a layout that adapts to phones
+
+## Who can do what
+
+| | Regular user | Admin |
+|---|:---:|:---:|
+| See published recipes, rate and favorite them | ✅ | ✅ |
+| Add recipes | ✅ waits for approval | ✅ published immediately |
+| Edit / delete | own recipes only; an edit needs approval again | all recipes |
+| See recipes awaiting approval | own recipes only | all, in the "For approval" tab |
+| Approve / reject | ❌ | ✅ |
+
+New registrations always create a regular user. These rules are enforced on the server, not only in the interface.
+
+## Importing from Word
+
+The importer looks for headings such as `Ingredients:` / `מצרכים:` and `Instructions:` / `אופן הכנה:`. Lines such as `Recipe by:` / `המתכון של:` and `Category:` / `קטגוריה:` are recognized too.
+
+To put several recipes in one file, do one of the following:
+- Put a page break (Ctrl+Enter) or a line of `---` between recipes. This is the most reliable way.
+- Give each recipe its own `Ingredients:` heading, ideally with the recipe title in bold.
+
+A recipe that continues onto a second page stays one recipe, as long as the file uses `Ingredients:` headings.
+
+## Running locally
 
 Make sure **Docker Desktop** is running, then:
 
@@ -47,74 +90,76 @@ Make sure **Docker Desktop** is running, then:
 docker compose up --build
 ```
 
-Open the site: **http://localhost:3000**
-
-## Demo users (seeded automatically)
+Open **http://localhost:3000**. These demo users are created automatically, **for local use only**:
 
 | username | password | role |
 |---|---|---|
 | admin | admin123 | ADMIN |
 | user  | user123  | USER |
 
-Everyone sees all recipes (Recipe Hub is a shared hub) and can rate and favorite them. **Editing/deleting** is restricted to the recipe's owner or to an ADMIN (an ADMIN can edit/delete anything).
+## Services
 
-## Features
+| Service | Port | Role |
+|---|---|---|
+| **frontend** | 3000 | React 18 + Vite. Locally, nginx serves the build and proxies to the gateway. |
+| **security-service** | 8081 | Spring Boot 4.1. The entry point: login, registration, JWT validation, and forwarding requests with the user's identity. Has no database. |
+| **jpa-service** | 8082 | Spring Boot 3.5. All the data and permission rules. Not exposed outside the Docker network locally. |
+| **postgres-db** | 5432 | PostgreSQL 15. Not exposed outside the Docker network. |
 
-- 🔐 Login with real JWT (password verified against a BCrypt hash)
-- 📝 **Registration** of new users (`/auth/register`) with automatic login right after
-- 👑 Role-based permissions: ADMIN sees everything, USER sees only their own
-- ✏️ Create / edit / delete recipes (owner or ADMIN only)
-- 🖼️ **Recipe images** (by URL) with preview and a fallback if the image breaks
-- ❤️ **Favorites** — mark favorite recipes + a "favorites only" filter
-- ⭐ **Star ratings** — each user rates 1–5, showing the average + rating count (upsert, no duplicates)
-- 🌙 **Dark mode** — toggles and persists in localStorage
-- 📊 **Stats** in the header (total recipes / mine / favorites) + a "mine only" filter
-- 👤 **User profile** with an avatar (initials + deterministic color) — stats and a list of my recipes
-- 📄 **Pagination** — 9 recipes per page
-- 🖨️ **Print / export to PDF** — every recipe is printable in a clean view (Save as PDF from the browser)
-- 🔍 Free-text search + category filter
-- 🏷️ Colorful categories, prep time, toast notifications, loading states
-- 🌐 **Multi-language UI** (English / Hebrew) with RTL support
-- 🔄 Automatic logout when the token expires
+### How a request is authenticated
 
-## Authentication flow (how it works behind the scenes)
+1. `POST /auth/login` reaches `security-service`, which fetches the user from `jpa-service` and checks the password against the BCrypt hash.
+2. On success it returns a JWT, valid for one hour. The site signs the user out when it expires.
+3. Requests to `/api/recipes` carry `Authorization: Bearer <token>`. Recipe photos are the exception: they are public, because an `<img>` tag cannot send a token.
+4. The gateway validates the token and forwards the request with `X-User-Name` and `X-User-Role`.
+5. `jpa-service` trusts those headers only from the gateway: locally it is reachable only on the internal network, and in the cloud every request must include the shared secret `X-Internal-Key`.
 
-1. The user logs in on the frontend → `POST /auth/login`.
-2. `security-service` calls `jpa-service` internally: `GET /internal/users/{username}` and receives the hash.
-3. The `AuthenticationManager` compares the password against the hash (BCrypt). On success → issues a **JWT**.
-4. Every `/api/recipes` request arrives with `Authorization: Bearer <token>`.
-5. The gateway validates the token and forwards to `jpa-service` with `X-User-Name` and `X-User-Role`.
-6. `jpa-service` trusts those headers (it's only reachable internally) and applies the ownership rules.
+## Cloud deployment (Render + Neon)
 
-## Quality & tests
+[`render.yaml`](render.yaml) defines the whole setup on free plans: a static site and two Docker services on Render, with a PostgreSQL database on Neon. Every push to `main` deploys automatically.
 
-- ✅ **24 automated tests** (JUnit 5 + Mockito): jpa-service (19) — RecipeService, RatingService, FavoriteService, InternalUserService + context load (H2); security-service (5) — JwtUtil + context.
-- ✅ **Input validation** (Jakarta Validation) — an empty title / a rating outside 1–5 return **400** with a clear message.
-- ✅ **Actuator** — `GET http://localhost:8081/actuator/health` (returns `UP`).
-- ✅ **CI** on GitHub Actions (`.github/workflows/ci.yml`) — builds and tests both services + the frontend on every push/PR.
+1. Create a Neon project and copy its connection string.
+2. In Render, choose **New → Blueprint** and select this repository.
+3. Fill in `DATABASE_URL` and `ADMIN_PASSWORD`, then deploy.
 
-Running the tests locally:
+If Render assigns different addresses, update `JPA_SERVICE_URL`, `ALLOWED_ORIGINS`, `VITE_API_URL` and `VITE_DATA_URL`.
+
+| Variable | Service | Purpose |
+|---|---|---|
+| `DATABASE_URL` | jpa | Connection string from Neon. Entered in Render, never committed |
+| `ADMIN_PASSWORD` | jpa | Password given to the `admin` user when it is first created. Entered in Render, never committed |
+| `SEED_DEMO_DATA` | jpa | `false` in the cloud: no demo user or demo recipes |
+| `INTERNAL_API_KEY` | jpa + security | Shared secret between the services, generated by Render |
+| `JWT_SECRET` | security | Signs the tokens, generated by Render |
+| `JPA_SERVICE_URL` | security | Address of `jpa-service` |
+| `ALLOWED_ORIGINS` | security | Site address allowed to call the API (CORS) |
+| `VITE_API_URL`, `VITE_DATA_URL` | frontend | Service addresses, set at build time |
+
+## Tests
+
+34 automated tests (JUnit 5 + Mockito): 29 in `jpa-service` and 5 in `security-service`. They require JDK 17:
+
 ```bash
 cd jpa-service && ./mvnw clean test
 cd security-service && ./mvnw clean test
 ```
 
-## Local development (without Docker)
+## Local development without Docker
 
-Requires JDK 17. In three terminals:
+Requires JDK 17 and Node.js. In three terminals, from the project folder:
 
 ```bash
-# 1) Postgres (or run jpa with the local profile using H2)
-cd jpa-service && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # H2, port 8082
+# 1) jpa-service with a local H2 database, port 8082
+cd jpa-service && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 
-# 2) security-service
-cd security-service && ./mvnw spring-boot:run                               # port 8081
+# 2) security-service, port 8081
+cd security-service && ./mvnw spring-boot:run
 
-# 3) frontend
-cd frontend && npm install && npm run dev                                   # http://localhost:5173
+# 3) frontend, http://localhost:5173
+cd frontend && npm install && npm run dev
 ```
 
-(Vite has a proxy that forwards `/api` and `/auth` to 8081, so no CORS setup is needed.)
+Vite forwards `/api` and `/auth` to port 8081, so no CORS setup is needed.
 
 ## 👩‍💻 Author
 
