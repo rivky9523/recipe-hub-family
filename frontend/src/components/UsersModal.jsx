@@ -78,7 +78,8 @@ export default function UsersModal({ me, ask, showToast, onChanged, onClose }) {
                     <li key={u.id} className={u.blocked ? 'is-blocked' : ''}>
                       <Avatar name={u.username} size={38} />
                       <div className="ul-info">
-                        <strong dir="auto">{u.username}</strong>
+                        {/* bdi: שם באנגלית נשאר תקין, אבל מיושר כמו שאר השורה */}
+                        <strong><bdi>{u.username}</bdi></strong>
                         <div className="ul-meta">
                           {u.admin && <span className="role-badge admin">{t('role.admin')}</span>}
                           {u.blocked && <span className="ul-blocked">{t('users.blocked')}</span>}
