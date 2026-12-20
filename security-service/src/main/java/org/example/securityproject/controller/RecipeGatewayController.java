@@ -124,6 +124,28 @@ public class RecipeGatewayController {
         return forward(HttpMethod.POST, "/api/recipes/" + id + "/rating", body, auth);
     }
 
+    // ───── תגובות ─────
+    // אישור — ADMIN בלבד, מחיקה — כותב התגובה או ADMIN (נבדק ב-jpa-service)
+    @GetMapping("/comments")
+    public ResponseEntity<byte[]> getComments(Authentication auth) {
+        return forward(HttpMethod.GET, "/api/recipes/comments", null, auth);
+    }
+
+    @PostMapping("/{id}/comments")
+    public ResponseEntity<byte[]> addComment(@PathVariable Long id, @RequestBody(required = false) byte[] body, Authentication auth) {
+        return forward(HttpMethod.POST, "/api/recipes/" + id + "/comments", body, auth);
+    }
+
+    @PutMapping("/comments/{commentId}/approve")
+    public ResponseEntity<byte[]> approveComment(@PathVariable Long commentId, Authentication auth) {
+        return forward(HttpMethod.PUT, "/api/recipes/comments/" + commentId + "/approve", null, auth);
+    }
+
+    @DeleteMapping("/comments/{commentId}")
+    public ResponseEntity<byte[]> deleteComment(@PathVariable Long commentId, Authentication auth) {
+        return forward(HttpMethod.DELETE, "/api/recipes/comments/" + commentId, null, auth);
+    }
+
     private ResponseEntity<byte[]> forward(HttpMethod method, String path, byte[] body, Authentication auth) {
         return forward(method, path, body, auth, MediaType.APPLICATION_JSON);
     }

@@ -47,6 +47,7 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 - 🧺 **"What's in my kitchen?"** — type the ingredients you have and get matching recipes
 - 🔍 Free-text search, and filters by category and by source
 - ❤️ Favorites and ⭐ 1–5 star ratings
+- 💬 **Comments** on every recipe, plus a feed of the latest comments across the site
 
 **Printing**
 - 📚 **Recipe booklet** — export the recipes on screen as a booklet with a cover, a table of contents and a page per recipe
@@ -54,7 +55,7 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 
 **Users and moderation**
 - 🔐 Registration and login with JWT (passwords hashed with BCrypt)
-- ✅ **Admin approval** — recipes from regular users are published only after an admin approves them
+- ✅ **Admin approval** — recipes from regular users are published only after an admin approves them, and so are their comments
 
 **Interface**
 - 🌐 Hebrew (right-to-left) and English
@@ -67,6 +68,8 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 | See published recipes, rate and favorite them | ✅ | ✅ |
 | Add recipes | ✅ waits for approval | ✅ published immediately |
 | Edit / delete | own recipes only; an edit needs approval again | all recipes |
+| Comment on recipes | ✅ waits for approval | ✅ published immediately |
+| Delete comments | own comments only | all comments |
 | See recipes awaiting approval | own recipes only | all, in the "For approval" tab |
 | Approve / reject | ❌ | ✅ |
 
@@ -137,7 +140,7 @@ If Render assigns different addresses, update `JPA_SERVICE_URL`, `ALLOWED_ORIGIN
 
 ## Tests
 
-34 automated tests (JUnit 5 + Mockito): 29 in `jpa-service` and 5 in `security-service`. They require JDK 17:
+39 automated tests (JUnit 5 + Mockito): 34 in `jpa-service` and 5 in `security-service`. They require JDK 17:
 
 ```bash
 cd jpa-service && ./mvnw clean test

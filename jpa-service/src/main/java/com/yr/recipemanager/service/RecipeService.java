@@ -21,7 +21,7 @@ public class RecipeService {
         this.recipeRepository = recipeRepository;
     }
 
-    private boolean isAdmin(String role) {
+    boolean isAdmin(String role) {
         return role != null && role.toUpperCase().contains("ADMIN");
     }
 

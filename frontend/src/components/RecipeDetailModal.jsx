@@ -7,7 +7,7 @@ import { textDir } from '../textDir'
 import { isPending, isRejected } from '../recipeRules'
 
 
-export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprove, onReject, onClose, onEdit, onDelete, onToggleFavorite, onRate, onPrint }) {
+export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprove, onReject, onClose, onEdit, onDelete, onToggleFavorite, onRate, onPrint, children }) {
   const { t } = useLang()
   const color = categoryColor(recipe.category)
   // כיוון אחד לכל המתכון, כדי שהחלקים שלו יהיו מיושרים לאותו צד
@@ -92,6 +92,8 @@ export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprov
             {canModify && <button className="btn-ghost" onClick={() => onEdit(recipe)}>{t('card.edit')}</button>}
             {canModify && <button className="btn-ghost danger" onClick={() => onDelete(recipe)}>{t('card.delete')}</button>}
           </div>
+
+          {children}
         </div>
       </div>
     </div>

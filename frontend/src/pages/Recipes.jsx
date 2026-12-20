@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { recipesApi } from '../api'
+import { commentsApi, recipesApi } from '../api'
 import RecipeCard from '../components/RecipeCard'
 import RecipeFormModal from '../components/RecipeFormModal'
 import RecipeDetailModal from '../components/RecipeDetailModal'
+import RecipeComments, { CommentList } from '../components/Comments'
 import ProfileModal from '../components/ProfileModal'
 import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
@@ -17,6 +18,7 @@ import { printBooklet } from '../booklet'
 import { needsPhoto, photoUrl } from '../stockPhotos'
 
 const PAGE_SIZE = 9
+const PAGE_BUTTONS = 4 // כמה מספרי עמודים מוצגים בבת אחת
 
 // "מה יש לי במטבח": מפרקים את הרשימה למצרכים, ומורידים סיומת רבים
 // כדי ש"ביצים" ימצא גם "ביצה" ו"עגבניות" ימצא גם "עגבניה".
@@ -39,7 +41,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
-  // לשונית: all = כל המתכונים המפורסמים, mine = שלי (כולל ממתינים), favorites, pending = לאישור (ADMIN)
+  // לשונית: all = כל המתכונים המפורסמים, mine = שלי (כולל ממתינים), favorites, comments = פיד התגובות, pending = לאישור (ADMIN)
   const [view, setView] = useState('all')
   const [source, setSource] = useState('All') // של מי המתכון
   const [kitchen, setKitchen] = useState('') // מה יש לי במטבח
@@ -50,8 +52,19 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   const [importing, setImporting] = useState(false)
   const fileInput = useRef(null)
 
+  // null = התגובות לא נטענו (שאר האתר ממשיך לעבוד)
+  const [comments, setComments] = useState([])
+  const loadComments = async () => {
+    try {
+      setComments(await commentsApi.list())
+    } catch {
+      setComments(null)
+    }
+  }
+
   const load = async () => {
     setLoading(true)
+    loadComments()
     try {
       setRecipes(await recipesApi.list())
     } catch {
@@ -108,20 +121,35 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   // עימוד
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  // חלון של מספרי עמודים שזז עם הדפדוף, כך שהעמוד הנוכחי תמיד בתוכו
+  const firstButton = Math.max(1, Math.min(page - 1, pageCount - PAGE_BUTTONS + 1))
+  const pageButtons = Array.from({ length: Math.min(PAGE_BUTTONS, pageCount) }, (_, i) => firstButton + i)
   useEffect(() => { setPage(1) }, [search, category, view, source, kitchen])
   useEffect(() => { if (page > pageCount) setPage(pageCount) }, [page, pageCount])
+
+  // בפיד: תגובות שאושרו, וגם תגובות שלי שעוד ממתינות. השאר מחכות למנהלת בלשונית "לאישור".
+  const feed = useMemo(
+    () => (comments || []).filter((c) => c.approved || c.username === user.username),
+    [comments, user.username]
+  )
+  const pendingComments = useMemo(
+    () => (user.isAdmin ? (comments || []).filter((c) => !c.approved) : []),
+    [comments, user.isAdmin]
+  )
 
   const counts = useMemo(() => ({
     all: recipes.filter(isPublished).length,
     mine: recipes.filter((r) => r.owner === user.username).length,
     favorites: recipes.filter((r) => isPublished(r) && r.favorite).length,
-    pending: recipes.filter(isPending).length,
-  }), [recipes, user.username])
+    comments: feed.length,
+    pending: recipes.filter(isPending).length + pendingComments.length,
+  }), [recipes, user.username, feed, pendingComments])
 
   const tabs = [
     { id: 'all', icon: '🍽️', label: t('view.all') },
     { id: 'mine', icon: '👤', label: t('view.mine') },
     { id: 'favorites', icon: '❤️', label: t('view.favorites') },
+    { id: 'comments', icon: '💬', label: t('view.comments') },
     ...(user.isAdmin ? [{ id: 'pending', icon: '⏳', label: t('view.pending'), alert: counts.pending > 0 }] : []),
   ]
   const hasFilters = search || category !== 'All' || source !== 'All' || kitchen
@@ -198,6 +226,48 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     } catch {
       showToast(t('toast.saveFailed'), 'error')
     }
+  }
+
+  // תגובות: כתיבה, אישור (ADMIN) ומחיקה
+  const addComment = async (recipeId, text) => {
+    try {
+      await commentsApi.add(recipeId, text)
+    } catch {
+      showToast(t('comments.sendFailed'), 'error')
+      return false
+    }
+    showToast(t(user.isAdmin ? 'comments.sent' : 'comments.sentForApproval'), 'success')
+    await loadComments()
+    return true
+  }
+  const approveComment = async (c) => {
+    try {
+      await commentsApi.approve(c.id)
+      showToast(t('comments.approved'), 'success')
+      await loadComments()
+    } catch {
+      showToast(t('toast.saveFailed'), 'error')
+    }
+  }
+  const deleteComment = async (c) => {
+    if (!window.confirm(t('comments.confirmDelete'))) return
+    try {
+      await commentsApi.remove(c.id)
+      showToast(t('comments.deleted'), 'success')
+      await loadComments()
+    } catch {
+      showToast(t('toast.deleteFailed'), 'error')
+    }
+  }
+  const commentProps = { user, onApprove: approveComment, onDelete: deleteComment }
+  const feedProps = {
+    ...commentProps,
+    titleOf: (id) => recipes.find((r) => r.id === id)?.title || '',
+    onOpen: setViewingId,
+  }
+  const openTab = (id) => {
+    setView(id)
+    if (id === 'comments' || id === 'pending') loadComments() // תגובות חדשות מופיעות בלי לרענן את האתר
   }
 
   // ייבוא מקובץ Word: מתכון אחד נשמר מיד; כמה מתכונים (או קובץ ארוך) עוברים קודם במסך בדיקה
@@ -325,7 +395,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
               <button
                 key={tab.id}
                 className={`tab ${view === tab.id ? 'active' : ''} ${tab.alert ? 'alert' : ''}`}
-                onClick={() => setView(tab.id)}
+                onClick={() => openTab(tab.id)}
                 aria-current={view === tab.id ? 'page' : undefined}
               >
                 <span className="tab-icon">{tab.icon}</span>
@@ -366,9 +436,9 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         <section className="page-head">
           <div>
             <h1>{t(`view.${view}`)}</h1>
-            <p>{t(`view.${view}Sub`, { n: filtered.length })}</p>
+            <p>{t(`view.${view}Sub`, { n: view === 'comments' ? feed.length : filtered.length, c: pendingComments.length })}</p>
           </div>
-          {view !== 'pending' && (
+          {view !== 'pending' && view !== 'comments' && (
             <div className="page-actions">
               <button className="btn-ghost" onClick={() => fileInput.current?.click()} disabled={importing}>
                 {importing ? t('action.pleaseWait') : t('action.importWord')}
@@ -380,14 +450,33 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           )}
         </section>
 
-        {joined.length > 0 && (
+        {joined.length > 0 && view !== 'comments' && (
           <div className="joined-note">
             <span>🔎 {t('split.found', { title: joined[0].recipe.title, n: joined[0].texts.length })}</span>
             <button className="btn-primary" onClick={() => setSplitting(joined[0])}>{t('split.open')}</button>
           </div>
         )}
 
-        <section className="filters">
+        {view === 'pending' && pendingComments.length > 0 && (
+          <section className="comment-feed">
+            <h2>💬 {t('comments.pendingTitle')}</h2>
+            <CommentList comments={pendingComments} {...feedProps} />
+          </section>
+        )}
+
+        {view === 'comments' && (feed.length > 0 ? (
+          <section className="comment-feed"><CommentList comments={feed} {...feedProps} /></section>
+        ) : (
+          <div className="state empty">
+            <div className="empty-icon">💬</div>
+            <h3>{t(comments ? 'comments.empty' : 'comments.loadFailed')}</h3>
+            {comments
+              ? <button className="btn-primary" onClick={() => setView('all')}>{t('view.all')}</button>
+              : <button className="btn-ghost" onClick={loadComments}>{t('comments.retry')}</button>}
+          </div>
+        ))}
+
+        {view !== 'comments' && <section className="filters">
           <div className="filters-row">
             <div className="search-box">
               <span aria-hidden="true">🔍</span>
@@ -432,13 +521,13 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
               </button>
             ))}
           </div>
-        </section>
+        </section>}
 
-        {loading ? (
+        {view === 'comments' ? null : loading ? (
           <div className="grid">
             {Array.from({ length: 6 }, (_, i) => <div key={i} className="card skeleton" />)}
           </div>
-        ) : filtered.length === 0 ? (
+        ) : filtered.length === 0 && view === 'pending' && pendingComments.length > 0 ? null : filtered.length === 0 ? (
           <div className="state empty">
             <div className="empty-icon">{view === 'pending' ? '🎉' : '🍽️'}</div>
             <h3>{t(view === 'pending' ? 'state.noPending' : 'state.empty')}</h3>
@@ -471,7 +560,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
                 <button className="btn-ghost" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
                   {t('page.prev')}
                 </button>
-                {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+                {pageButtons.map((n) => (
                   <button
                     key={n}
                     className={`page-num ${n === page ? 'active' : ''}`}
@@ -483,6 +572,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
                 <button className="btn-ghost" disabled={page === pageCount} onClick={() => setPage((p) => p + 1)}>
                   {t('page.next')}
                 </button>
+                <span className="page-of">{t('page.of', { n: page, total: pageCount })}</span>
               </div>
             )}
           </>
@@ -508,7 +598,14 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           onToggleFavorite={toggleFavorite}
           onRate={handleRate}
           onPrint={doPrint}
-        />
+        >
+          <RecipeComments
+            key={viewing.id}
+            comments={(comments || []).filter((c) => c.recipeId === viewing.id)}
+            onAdd={(text) => addComment(viewing.id, text)}
+            {...commentProps}
+          />
+        </RecipeDetailModal>
       )}
 
       {editing !== null && (

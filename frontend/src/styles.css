@@ -265,6 +265,7 @@ input:focus, select:focus, textarea:focus {
 /* ---------- Pagination ---------- */
 .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 32px; flex-wrap: wrap; }
 .page-num { min-width: 38px; height: 38px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; font-weight: 600; transition: background 0.12s; }
+.page-of { flex-basis: 100%; text-align: center; color: var(--muted); font-size: 13px; }
 .page-num:hover { background: var(--hover); }
 .page-num.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
@@ -314,7 +315,7 @@ input:focus, select:focus, textarea:focus {
 }
 .topbar-inner {
   max-width: 1240px; margin: 0 auto; padding: 0 28px; height: 70px;
-  display: flex; align-items: center; gap: 24px;
+  display: flex; align-items: center; gap: 16px;
 }
 .brand { display: flex; align-items: center; gap: 10px; background: none; border: none; padding: 0; color: var(--text); text-align: start; }
 .brand-logo {
@@ -330,7 +331,7 @@ input:focus, select:focus, textarea:focus {
 .tab {
   position: relative; display: flex; align-items: center; gap: 7px; white-space: nowrap;
   background: none; border: none; color: var(--muted); font-weight: 600; font-size: 14.5px;
-  padding: 9px 12px; border-radius: 10px; transition: color 0.15s, background 0.15s;
+  padding: 9px 8px; border-radius: 10px; transition: color 0.15s, background 0.15s;
 }
 .tab:hover { color: var(--text); background: var(--hover); }
 .tab.active { color: var(--brand); background: var(--hover-accent); }
@@ -434,6 +435,10 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* --- מסכים צרים (טלפון) --- */
+/* כשהלשוניות באותה שורה עם הכפתורים אין מקום גם לאייקונים */
+@media (min-width: 1261px) {
+  .tab-icon { display: none; }
+}
 /* כשאין מקום לכל הלשוניות ליד הכפתורים, הן יורדות לשורה משלהן */
 @media (max-width: 1260px) {
   .topbar-inner { height: auto; flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
@@ -552,3 +557,25 @@ input:focus, select:focus, textarea:focus {
 .image-picked-actions .btn-ghost { padding: 7px 11px; font-size: 13px; box-shadow: var(--shadow); }
 .url-toggle { align-self: flex-start; font-size: 13px; }
 .form-error { color: var(--danger); font-weight: 600; font-size: 13.5px; margin: 6px 0 0; }
+
+/* תגובות */
+.comments { list-style: none; margin: 0; padding: 0; }
+.comment { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.comment:last-child { border-bottom: none; }
+.comment-body { flex: 1; min-width: 0; }
+.comment-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.comment-head time { color: var(--muted); font-size: 12.5px; }
+.comment-pending { font-size: 12px; font-weight: 700; color: #d97706; }
+.comment-recipe { padding: 2px 0; font-size: 13.5px; text-align: start; }
+.comment-body p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.comment-actions { display: flex; align-items: center; gap: 8px; }
+.comment-form { display: flex; gap: 10px; align-items: flex-end; }
+.comment-form textarea { flex: 1; min-width: 0; resize: vertical; }
+.comment-form .btn-primary { white-space: nowrap; }
+.recipe-comments { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+.recipe-comments h3 { margin: 0 0 12px; }
+.comment-feed { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 20px; margin-bottom: 24px; }
+.comment-feed h2 { font-size: 18px; margin: 14px 0 4px; }
+@media (max-width: 520px) {
+  .comment-form { flex-direction: column; align-items: stretch; }
+}

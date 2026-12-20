@@ -2,6 +2,7 @@ package com.yr.recipemanager.controller;
 
 import com.yr.recipemanager.dto.RatingRequest;
 import com.yr.recipemanager.entity.Recipe;
+import com.yr.recipemanager.service.CommentService;
 import com.yr.recipemanager.service.FavoriteService;
 import com.yr.recipemanager.service.RatingService;
 import com.yr.recipemanager.service.RecipeImageService;
@@ -37,15 +38,18 @@ public class RecipeController {
     private final FavoriteService favoriteService;
     private final RatingService ratingService;
     private final RecipeImageService imageService;
+    private final CommentService commentService;
 
     public RecipeController(RecipeService recipeService,
                             FavoriteService favoriteService,
                             RatingService ratingService,
-                            RecipeImageService imageService) {
+                            RecipeImageService imageService,
+                            CommentService commentService) {
         this.recipeService = recipeService;
         this.favoriteService = favoriteService;
         this.ratingService = ratingService;
         this.imageService = imageService;
+        this.commentService = commentService;
     }
 
     // ───── תמונת מתכון ─────
@@ -137,6 +141,7 @@ public class RecipeController {
             @RequestHeader(value = "X-User-Name", required = false) String username) {
         recipeService.deleteRecipe(id, role, username);
         imageService.deleteForRecipe(id);
+        commentService.deleteForRecipe(id);
         return "Recipe " + id + " deleted.";
     }
 

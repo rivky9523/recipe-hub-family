@@ -60,4 +60,11 @@ export const recipesApi = {
   rate: (id, stars) => api.post(`/api/recipes/${id}/rating`, { stars }).then((r) => r.data),
 }
 
+export const commentsApi = {
+  list: () => api.get('/api/recipes/comments').then((r) => r.data),
+  add: (recipeId, text) => api.post(`/api/recipes/${recipeId}/comments`, { text }).then((r) => r.data),
+  approve: (id) => api.put(`/api/recipes/comments/${id}/approve`).then((r) => r.data),
+  remove: (id) => api.delete(`/api/recipes/comments/${id}`).then((r) => r.data),
+}
+
 export default api
