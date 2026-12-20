@@ -217,6 +217,8 @@ input:focus, select:focus, textarea:focus {
 .import-lines div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 3px 0; }
 .import-lines .first { font-weight: 700; }
 .import-lines button { flex: none; opacity: 0.75; }
+.import-keep { margin-inline-end: auto; }
+.joined-note { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; padding: 12px 16px; background: var(--hover-accent); border: 1px solid var(--border); border-radius: 14px; font-weight: 600; }
 .import-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border); }
 @media (max-width: 520px) {
   .import-list { padding: 0 14px; }

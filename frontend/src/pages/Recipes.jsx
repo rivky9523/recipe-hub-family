@@ -6,7 +6,7 @@ import RecipeDetailModal from '../components/RecipeDetailModal'
 import ProfileModal from '../components/ProfileModal'
 import { printRecipe } from '../print'
 import { useLang } from '../i18n.jsx'
-import { parseRecipeText, readWordFile } from '../wordImport'
+import { parseRecipeText, readWordFile, splitSavedRecipe } from '../wordImport'
 import ImportPreviewModal from '../components/ImportPreviewModal'
 import { allCategories } from '../categories'
 import { isPending, isRejected, isPublished } from '../recipeRules'
@@ -14,8 +14,7 @@ import { categoryColor, categoryEmoji } from '../categories'
 import LanguageSelect from '../components/LanguageSelect'
 import UserMenu from '../components/UserMenu'
 import { printBooklet } from '../booklet'
-import { imageSrc } from '../imageTools'
-import { photoUrl } from '../tempPhotos'
+import { needsPhoto, photoUrl } from '../tempPhotos'
 
 const PAGE_SIZE = 9
 
@@ -176,9 +175,9 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
 
   // זמני: קישורי תמונות חד-פעמיים למתכונים קיימים בלי תמונה (ראו tempPhotos.js)
   const [filling, setFilling] = useState(false)
-  const noPhoto = user.isAdmin ? recipes.filter((r) => !imageSrc(r) && photoUrl(r)) : []
+  const noPhoto = user.isAdmin ? recipes.filter(needsPhoto) : []
   const fillPhotos = async () => {
-    if (!window.confirm(`להוסיף תמונות ל-${noPhoto.length} מתכונים שאין להם תמונה?`)) return
+    if (!window.confirm(`להוסיף תמונות ל-${noPhoto.length} מתכונים?`)) return
     setFilling(true)
     let ok = 0
     for (const r of noPhoto) {
@@ -217,6 +216,38 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     } finally {
       setImporting(false)
     }
+  }
+
+  // מתכונים שמורים שלי שנראים כמו כמה מתכונים יחד: מציעים לפצל אותם באותו מסך בדיקה
+  const [notJoined, setNotJoined] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('recipe_hub_not_joined')) || [] } catch { return [] }
+  })
+  const [splitting, setSplitting] = useState(null)
+  const joined = useMemo(
+    () => recipes.filter((r) => r.owner === user.username && !notJoined.includes(r.id))
+      .map((recipe) => ({ recipe, texts: splitSavedRecipe(recipe) }))
+      .filter((x) => x.texts.length > 1),
+    [recipes, user.username, notJoined]
+  )
+  const keepJoined = () => {
+    const ids = [...notJoined, splitting.recipe.id]
+    localStorage.setItem('recipe_hub_not_joined', JSON.stringify(ids))
+    setNotJoined(ids)
+    setSplitting(null)
+  }
+  const saveSplit = async (batch) => {
+    const saved = await saveImported(batch)
+    // המתכון המאוחד נמחק רק אחרי שכל החלקים נשמרו
+    if (saved.length === batch.length) {
+      try {
+        await recipesApi.remove(splitting.recipe.id)
+      } catch {
+        showToast(t('toast.deleteFailed'), 'error')
+      }
+      setSplitting(null)
+      await load()
+    }
+    return saved
   }
 
   // שומר את המתכונים שיובאו ומחזיר את המזהים של אלה שנשמרו
@@ -350,6 +381,13 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
             </div>
           )}
         </section>
+
+        {joined.length > 0 && (
+          <div className="joined-note">
+            <span>🔎 {t('split.found', { title: joined[0].recipe.title, n: joined[0].texts.length })}</span>
+            <button className="btn-primary" onClick={() => setSplitting(joined[0])}>{t('split.open')}</button>
+          </div>
+        )}
 
         <section className="filters">
           <div className="filters-row">
@@ -492,6 +530,19 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           saving={importing}
           onSave={saveImported}
           onClose={() => setImportTexts(null)}
+        />
+      )}
+
+      {splitting && (
+        <ImportPreviewModal
+          key={splitting.recipe.id}
+          texts={splitting.texts}
+          categories={formCategories}
+          saving={importing}
+          replaces={splitting.recipe.title}
+          onSave={saveSplit}
+          onKeep={keepJoined}
+          onClose={() => setSplitting(null)}
         />
       )}
 

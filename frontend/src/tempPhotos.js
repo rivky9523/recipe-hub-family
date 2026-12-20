@@ -1,6 +1,24 @@
 // זמני! נמחק אחרי השימוש: מילוי חד-פעמי של קישורי תמונות למתכונים קיימים בלי תמונה.
 // קישורים ל-Wikimedia Commons, שום תמונה לא נשמרת במאגר.
 const URLS = {
+  "b-naan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Annapurna_Naan.jpg/960px-Annapurna_Naan.jpg",
+  "b-pretzel": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/BrezelnSalz02_%28cropped%29.JPG/960px-BrezelnSalz02_%28cropped%29.JPG",
+  "b-brioche": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Brioche.jpg",
+  "b-ciabatta": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Ciabatta_cut.JPG/960px-Ciabatta_cut.JPG",
+  "b-flat": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Flatbread.JPG/960px-Flatbread.JPG",
+  "b-jachnun": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Jachnun.jpg/960px-Jachnun.jpg",
+  "b-kaiser": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Kaisersemmel-.jpg/960px-Kaisersemmel-.jpg",
+  "b-lahoh": "https://upload.wikimedia.org/wikipedia/commons/4/44/LahohS.jpg",
+  "b-malawach": "https://upload.wikimedia.org/wikipedia/commons/7/78/Malawach.jpg",
+  "b-zopf": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Oster-Zopf_Allerheiligenstriezel.JPG/960px-Oster-Zopf_Allerheiligenstriezel.JPG",
+  "b-parker": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Parker_House_Rolls_--_2026-05-31.jpg/960px-Parker_House_Rolls_--_2026-05-31.jpg",
+  "b-buns": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Sesame_seed_hamburger_buns.jpg/960px-Sesame_seed_hamburger_buns.jpg",
+  "b-simit": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Simit-2x.JPG/960px-Simit-2x.JPG",
+  "b-sourdough": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Sourdough_Bread_Loaf.jpg/960px-Sourdough_Bread_Loaf.jpg",
+  "b-tiger": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Tiger_Giraffe_Bread_Rolls_%289130659366%29.jpg/960px-Tiger_Giraffe_Bread_Rolls_%289130659366%29.jpg",
+  "b-whole": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Vegan_no-knead_whole_wheat_bread_loaf%2C_September_2010.jpg/960px-Vegan_no-knead_whole_wheat_bread_loaf%2C_September_2010.jpg",
+  "b-white": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Wei%C3%9Fbrot-1.jpg/960px-Wei%C3%9Fbrot-1.jpg",
+  "b-kubaneh": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Yemenite_Kubaneh.jpg/960px-Yemenite_Kubaneh.jpg",
   "creme-brulee": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/2014_0531_Cr%C3%A8me_br%C3%BBl%C3%A9e_Doi_Mae_Salong_%28cropped%29.jpg/960px-2014_0531_Cr%C3%A8me_br%C3%BBl%C3%A9e_Doi_Mae_Salong_%28cropped%29.jpg",
   "coleslaw": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/2015-12-20_Spitzkohlsalat_mit_M%C3%B6hren_anagoria.JPG/960px-2015-12-20_Spitzkohlsalat_mit_M%C3%B6hren_anagoria.JPG",
   "alfajores": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/AlfajoresP1115215_02.jpg/960px-AlfajoresP1115215_02.jpg",
@@ -146,21 +164,35 @@ const PHOTOS = [
   ['pb-cookies', 'עוגיות, עוגייה, עוגיה, ביסקוויטים, עוגיות טחינה, cookies, cookie, biscuits'],
   // לחמים ומאפים
   ['challah', 'חלה, חלות, challah'],
-  ['bagel', 'בייגל, בייגלה, כעכים, bagel, bagels'],
+  ['bagel', "בייגל, בייגלס, בייגל'ס, בייגלים, כעכים, bagel, bagels"],
   ['baguette', 'בגט, באגט, baguette'],
   ['focaccia', "פוקאצ'ה, פוקצ'ה, focaccia"],
-  ['pita', 'פיתה, פיתות, לאפה, טורטייה, pita, tortilla'],
+  ['pita', 'פיתה, פיתות, pita'],
   ['garlic-bread', 'לחם שום, garlic bread'],
-  ['bread', 'לחם, לחמים, לחמניות, לחמנייה, לחמניה, bread, bread rolls, buns'],
+  ['bread', 'לחם, לחמים, bread'],
+  ['b-buns', 'לחמניות, לחמנייה, לחמניה, לחמניית, buns, rolls, bread rolls'],
+  ['b-sourdough', 'לחם מחמצת, לחם כפרי, sourdough'],
+  ['b-whole', 'לחם מלא, לחם כוסמין, לחם שיפון, לחם דגנים, לחם בריאות, whole wheat bread'],
+  ['b-white', 'לחם לבן, לחם אחיד, white bread'],
+  ['b-brioche', 'בריוש, brioche'],
+  ['b-ciabatta', "ג'בטה, צ'בטה, ciabatta"],
+  ['b-kubaneh', 'קובנה, kubaneh'],
+  ['b-jachnun', "ג'חנון, jachnun"],
+  ['b-malawach', 'מלאווח, מלוואח, malawach'],
+  ['b-lahoh', 'לחוח, lahoh'],
+  ['b-naan', 'נאן, naan'],
+  ['b-flat', 'לאפה, לאפות, טורטייה, טורטיות, flatbread, tortilla'],
+  ['b-pretzel', 'פרעצל, בייגלה, pretzel, pretzels'],
+  ['b-simit', 'סימיט, כעך, simit'],
   ['pizza', 'פיצה, פיצות, pizza'],
   ['croissant', 'קרואסון, קרואסונים, croissant, croissants'],
   ['donuts', 'סופגניות, סופגניה, סופגנייה, ספינג, donuts, doughnuts'],
-  ['burekas', 'בורקס, בורקסים, מלאווח, burekas'],
+  ['burekas', 'בורקס, בורקסים, burekas'],
   ['quiche', 'קיש, פשטידה, פשטידת, פשטידות, quiche'],
   ['pancakes', 'פנקייק, פנקייקים, pancakes, pancake'],
   ['waffles', 'וופל, וופלים, ופל בלגי, waffles, waffle'],
   ['french-toast', 'פרנץ טוסט, לחם מטוגן, french toast'],
-  ['blintzes', 'בלינצס, בלינצ׳ס, קרפ, קרפים, חביתיות, blintzes, crepes'],
+  ['blintzes', 'בלינצס, בלינצ׳ס, לביבות גבינה, קרפ, קרפים, חביתיות, blintzes, crepes'],
   // קינוחים
   ['ice-cream', 'גלידה, גלידת, גלידות, ice cream'],
   ['chocolate-mousse', 'מוס, מוס שוקולד, mousse'],
@@ -273,7 +305,24 @@ export function matchPhoto(title) {
   return best?.photo ?? null
 }
 
+// כמה תמונות לאותו סוג, כדי שלא כל הלחמים ייראו אותו דבר. נבחרת לפי מספר המתכון.
+const VARIETY = {
+  'b-buns': ['b-buns', 'b-parker', 'b-kaiser', 'b-tiger'],
+  bread: ['bread', 'b-whole', 'b-white', 'b-sourdough', 'b-brioche'],
+  challah: ['challah', 'b-zopf'],
+}
+
 /** קישור לתמונה לפי שם המתכון, אחרת לפי הקטגוריה, אחרת ריק. */
 export function photoUrl(recipe) {
-  return URLS[matchPhoto(recipe.title) || CATEGORY_PHOTO[recipe.category]] || ''
+  const photo = matchPhoto(recipe.title) || CATEGORY_PHOTO[recipe.category]
+  const pool = VARIETY[photo] || [photo]
+  return URLS[pool[recipe.id % pool.length]] || ''
+}
+
+/** מתכון בלי תמונה, או לחם שקיבל מהכפתור תמונה כללית ויש לו עכשיו מתאימה יותר. */
+export function needsPhoto(recipe) {
+  const url = photoUrl(recipe)
+  if (!url || recipe.imageVersion) return false
+  if (!recipe.imageUrl) return true
+  return recipe.category === 'Bread' && recipe.imageUrl !== url && Object.values(URLS).includes(recipe.imageUrl)
 }

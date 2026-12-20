@@ -7,8 +7,9 @@ let nextId = 1
 const toItem = (lines) => ({ id: nextId++, lines, include: true, open: false })
 const count = (text) => (text ? text.split('\n').length : 0)
 
+// replaces = שם של מתכון שמור שמפצלים (יימחק אחרי השמירה).
 // בדיקה לפני שמירה של קובץ עם כמה מתכונים: תיקון שם וקטגוריה, חיבור מתכון לקודם, או פיצול בשורה מסוימת
-export default function ImportPreviewModal({ texts, categories, saving, onSave, onClose }) {
+export default function ImportPreviewModal({ texts, categories, saving, replaces, onSave, onKeep, onClose }) {
   const { t } = useLang()
   const [items, setItems] = useState(() => texts.map((text) => toItem(text.split('\n'))))
 
@@ -44,8 +45,8 @@ export default function ImportPreviewModal({ texts, categories, saving, onSave, 
       <div className="modal import-modal" role="dialog" aria-modal="true" aria-label={t('import.title', { n: items.length })}>
         <div className="modal-head">
           <div>
-            <h2>{t('import.title', { n: items.length })}</h2>
-            <p className="import-hint">{t('import.hint')}</p>
+            <h2>{replaces ? t('split.title', { n: items.length }) : t('import.title', { n: items.length })}</h2>
+            <p className="import-hint">{replaces ? t('split.hint', { title: replaces }) : t('import.hint')}</p>
           </div>
           <button className="modal-close" onClick={onClose} disabled={saving} aria-label={t('form.cancel')}>✕</button>
         </div>
@@ -99,6 +100,7 @@ export default function ImportPreviewModal({ texts, categories, saving, onSave, 
         </ol>
 
         <div className="import-foot">
+          {onKeep && <button className="btn-ghost import-keep" onClick={onKeep} disabled={saving}>{t('split.keep')}</button>}
           <button className="btn-ghost" onClick={onClose} disabled={saving}>{t('form.cancel')}</button>
           <button className="btn-primary" onClick={save} disabled={saving || !chosen.length}>
             {saving ? t('action.pleaseWait') : t('import.save', { n: chosen.length })}

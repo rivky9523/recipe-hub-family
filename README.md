@@ -78,7 +78,7 @@ The importer looks for headings such as `Ingredients:` / `מצרכים:` and `In
 
 One file can hold many recipes, even without any headings. The importer looks at each line (amount, ingredient, action or dish name) to find where a recipe starts, separates ingredients from instructions, and picks a category. This runs entirely in the browser.
 
-When a file holds several recipes, a review screen opens before anything is saved. There you can fix names and categories, join recipes, or split one at any line.
+When a file holds several recipes, a review screen opens before anything is saved. There you can fix names and categories, join recipes, or split one at any line. The site also points out recipes you saved earlier that look like several joined together, and opens the same screen to split them.
 
 The detection is most reliable when recipe titles are in bold, or when there is an empty line, a page break or a `---` line between recipes.
 

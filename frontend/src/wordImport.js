@@ -164,6 +164,19 @@ function htmlToBlocks(html) {
   return out
 }
 
+/** מתכון שמור שנראה כמו כמה מתכונים יחד: הטקסט של כל אחד. מתכון רגיל מחזיר רשימה באורך 1. */
+export function splitSavedRecipe(recipe) {
+  const texts = splitRecipeBlocks(
+    [recipe.title, recipe.description, recipe.ingredients, recipe.instructions]
+      .filter(Boolean).join('\n').split('\n').map((text) => ({ text }))
+  )
+  if (texts.length > 1 && recipe.source) {
+    const [title, ...rest] = texts[0].split('\n')
+    texts[0] = [title, `מקור: ${recipe.source}`, ...rest].join('\n')
+  }
+  return texts
+}
+
 /** מחזיר את הטקסט של כל מתכון בקובץ (אחד או יותר). */
 export async function readWordFile(file) {
   if (!/\.docx$/i.test(file.name)) throw new Error('format')
