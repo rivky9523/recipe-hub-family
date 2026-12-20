@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Avatar from './Avatar'
-import { LANGUAGES, useLang } from '../i18n.jsx'
+import { useLang } from '../i18n.jsx'
 
-// תפריט המשתמש בפינה: פרופיל, ייבוא/ייצוא, ערכת נושא, שפה והתנתקות — במקום שורת כפתורים עמוסה
+// תפריט המשתמש בפינה: פרופיל, ייבוא/ייצוא, ערכת נושא והתנתקות — במקום שורת כפתורים עמוסה
 export default function UserMenu({ user, theme, importing, onToggleTheme, onProfile, onImport, onExport, onLogout }) {
-  const { t, lang, setLang } = useLang()
+  const { t } = useLang()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
 
@@ -54,17 +54,6 @@ export default function UserMenu({ user, theme, importing, onToggleTheme, onProf
           <button role="menuitem" onClick={onToggleTheme}>
             {theme === 'dark' ? `☀️ ${t('menu.lightMode')}` : `🌙 ${t('menu.darkMode')}`}
           </button>
-          <div className="menu-langs" role="group" aria-label={t('nav.language')}>
-            {LANGUAGES.map((l) => (
-              <button
-                key={l.code}
-                className={lang === l.code ? 'active' : ''}
-                onClick={() => setLang(l.code)}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
           <div className="menu-sep" />
           <button role="menuitem" className="danger" onClick={run(onLogout)}>↪ {t('nav.logout')}</button>
         </div>

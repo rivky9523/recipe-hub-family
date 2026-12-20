@@ -1,20 +1,24 @@
 import { LANGUAGES, useLang } from '../i18n.jsx'
 
-export default function LanguageSelect() {
+// בחירת שפה שגלויה תמיד. compact = שמות קצרים (עב / EN) לשורה העליונה
+export default function LanguageSelect({ compact = false }) {
   const { lang, setLang, t } = useLang()
   return (
-    <select
-      className="lang-select"
-      value={lang}
-      onChange={(e) => setLang(e.target.value)}
-      aria-label={t('nav.language')}
-      title={t('nav.language')}
-    >
+    <div className="lang-toggle" role="group" aria-label={t('nav.language')}>
       {LANGUAGES.map((l) => (
-        <option key={l.code} value={l.code}>
-          {l.flag} {l.label}
-        </option>
+        <button
+          key={l.code}
+          type="button"
+          lang={l.code}
+          className={lang === l.code ? 'active' : ''}
+          aria-pressed={lang === l.code}
+          aria-label={l.label}
+          title={l.label}
+          onClick={() => setLang(l.code)}
+        >
+          {compact ? l.short : l.label}
+        </button>
       ))}
-    </select>
+    </div>
   )
 }

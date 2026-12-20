@@ -10,6 +10,7 @@ import { parseWordFile } from '../wordImport'
 import { allCategories } from '../categories'
 import { isPending, isRejected, isPublished } from '../recipeRules'
 import { categoryColor, categoryEmoji } from '../categories'
+import LanguageSelect from '../components/LanguageSelect'
 import UserMenu from '../components/UserMenu'
 import { printBooklet } from '../booklet'
 
@@ -279,6 +280,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
 
           <div className="topbar-actions">
             <button className="btn-primary" onClick={() => setEditing({})}>{t('action.newRecipe')}</button>
+            <LanguageSelect compact />
             <UserMenu
               user={user}
               theme={theme}

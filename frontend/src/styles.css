@@ -113,7 +113,10 @@ input:focus, select:focus, textarea:focus {
 }
 .btn-icon:hover { background: var(--hover); }
 
-.lang-select { width: auto; padding: 8px 10px; font-size: 13px; border-radius: 10px; cursor: pointer; }
+.lang-toggle { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; flex-shrink: 0; }
+.lang-toggle button { background: none; border: none; border-radius: 7px; padding: 6px 10px; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.lang-toggle button:hover { color: var(--text); }
+.lang-toggle button.active { background: var(--hover-accent); color: var(--brand); font-weight: 600; }
 
 
 /* RTL */
@@ -299,7 +302,7 @@ input:focus, select:focus, textarea:focus {
 .tab {
   position: relative; display: flex; align-items: center; gap: 7px; white-space: nowrap;
   background: none; border: none; color: var(--muted); font-weight: 600; font-size: 14.5px;
-  padding: 9px 14px; border-radius: 10px; transition: color 0.15s, background 0.15s;
+  padding: 9px 12px; border-radius: 10px; transition: color 0.15s, background 0.15s;
 }
 .tab:hover { color: var(--text); background: var(--hover); }
 .tab.active { color: var(--brand); background: var(--hover-accent); }
@@ -313,7 +316,7 @@ input:focus, select:focus, textarea:focus {
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217,119,6,0.5); } 50% { box-shadow: 0 0 0 5px rgba(217,119,6,0); } }
 
 .topbar-actions { display: flex; align-items: center; gap: 10px; }
-.topbar-actions .btn-primary { white-space: nowrap; }
+.topbar-actions .btn-primary { white-space: nowrap; padding-inline: 16px; }
 
 /* --- תפריט משתמש --- */
 .user-menu { position: relative; }
@@ -339,9 +342,6 @@ input:focus, select:focus, textarea:focus {
 .menu > button:hover:not(:disabled) { background: var(--hover); }
 .menu > button.danger { color: var(--danger); }
 .menu-sep { height: 1px; background: var(--border); margin: 6px 2px; }
-.menu-langs { display: flex; gap: 4px; padding: 4px 6px; }
-.menu-langs button { flex: 1; background: var(--hover); border: 1px solid transparent; border-radius: 8px; padding: 6px 4px; font-size: 12.5px; color: var(--text); }
-.menu-langs button.active { border-color: var(--brand); color: var(--brand); font-weight: 600; background: var(--hover-accent); }
 
 /* --- תוכן --- */
 .content { max-width: 1240px; width: 100%; margin: 0 auto; padding: 34px 28px 48px; flex: 1; }
@@ -406,10 +406,20 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* --- מסכים צרים (טלפון) --- */
-@media (max-width: 900px) {
+/* כשאין מקום לכל הלשוניות ליד הכפתורים, הן יורדות לשורה משלהן */
+@media (max-width: 1260px) {
   .topbar-inner { height: auto; flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
   .tabs { order: 3; flex-basis: 100%; justify-content: flex-start; }
   .topbar-actions { margin-inline-start: auto; }
+}
+/* טלפון: רק הלוגו, כדי שהכפתורים ובחירת השפה ייכנסו לשורה אחת */
+@media (max-width: 520px) {
+  .brand-text, .user-menu .chev { display: none; }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .btn-primary { padding-inline: 12px; }
+  .topbar-actions .lang-toggle button { padding-inline: 8px; }
+}
+@media (max-width: 900px) {
   .brand-text small, .user-menu-name { display: none; }
   .content { padding: 22px 16px 40px; }
   .page-head h1 { font-size: 26px; }

@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 
 export const LANGUAGES = [
-  { code: 'he', label: 'עברית', dir: 'rtl', flag: '🇮🇱' },
-  { code: 'en', label: 'English', dir: 'ltr', flag: '🇬🇧' },
+  { code: 'he', label: 'עברית', short: 'עב', dir: 'rtl', flag: '🇮🇱' },
+  { code: 'en', label: 'English', short: 'EN', dir: 'ltr', flag: '🇬🇧' },
 ]
 
 export const translations = {
