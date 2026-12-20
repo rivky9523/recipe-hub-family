@@ -207,6 +207,9 @@ export const translations = {
     'toast.favoriteFailed': 'Could not update favorite',
     'toast.ratingFailed': 'Could not submit rating',
     'confirm.delete': 'Delete "{title}"?',
+    'dialog.delete': 'Delete',
+    'dialog.add': 'Add',
+    'dialog.create': 'Create booklet',
   },
   he: {
     'hero.title1': 'כל המתכונים של המשפחה',
@@ -409,6 +412,9 @@ export const translations = {
     'toast.favoriteFailed': 'לא ניתן לעדכן מועדף',
     'toast.ratingFailed': 'לא ניתן לשלוח דירוג',
     'confirm.delete': 'למחוק את "{title}"?',
+    'dialog.delete': 'מחיקה',
+    'dialog.add': 'הוספה',
+    'dialog.create': 'יצירת חוברת',
   },
 }
 

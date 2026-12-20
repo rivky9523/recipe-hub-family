@@ -14,6 +14,7 @@ import { isPending, isRejected, isPublished } from '../recipeRules'
 import { categoryColor, categoryEmoji } from '../categories'
 import LanguageSelect from '../components/LanguageSelect'
 import UserMenu from '../components/UserMenu'
+import { useDialog } from '../components/Dialog'
 import { printBooklet } from '../booklet'
 import { needsPhoto, photoUrl } from '../stockPhotos'
 
@@ -37,6 +38,7 @@ function countKitchenMatches(recipe, items) {
 
 export default function Recipes({ user, onLogout, showToast, theme, onToggleTheme }) {
   const { t, lang } = useLang()
+  const [dialog, ask] = useDialog()
   const [recipes, setRecipes] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -205,7 +207,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   const [filling, setFilling] = useState(false)
   const noPhoto = user.isAdmin ? recipes.filter(needsPhoto) : []
   const fillPhotos = async () => {
-    if (!window.confirm(t('photos.confirm', { n: noPhoto.length }))) return
+    if (!await ask({ message: t('photos.confirm', { n: noPhoto.length }), ok: t('dialog.add') })) return
     setFilling(true)
     let ok = 0
     for (const r of noPhoto) {
@@ -250,7 +252,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     }
   }
   const deleteComment = async (c) => {
-    if (!window.confirm(t('comments.confirmDelete'))) return
+    if (!await ask({ message: t('comments.confirmDelete'), ok: t('dialog.delete'), danger: true })) return
     try {
       await commentsApi.remove(c.id)
       showToast(t('comments.deleted'), 'success')
@@ -352,7 +354,7 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   }
 
   const handleDelete = async (recipe) => {
-    if (!window.confirm(t('confirm.delete', { title: recipe.title }))) return
+    if (!await ask({ message: t('confirm.delete', { title: recipe.title }), ok: t('dialog.delete'), danger: true })) return
     try {
       await recipesApi.remove(recipe.id)
       showToast(t('toast.recipeDeleted'), 'success')
@@ -363,13 +365,13 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
   }
 
   // ייצוא לחוברת: המתכונים שמוצגים כרגע (בלי סינון = כולם), רק כאלה שפורסמו
-  const exportBooklet = () => {
+  const exportBooklet = async () => {
     const list = filtered.filter(isPublished)
     if (list.length === 0) {
       showToast(t('booklet.empty'), 'error')
       return
     }
-    const title = window.prompt(t('booklet.askTitle'), t('booklet.defaultTitle'))
+    const title = await ask({ message: t('booklet.askTitle'), ok: t('dialog.create'), value: t('booklet.defaultTitle') })
     if (title === null) return // ביטול
     printBooklet(list, t, lang, title.trim() || t('booklet.defaultTitle'))
   }
@@ -640,6 +642,8 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           onClose={() => setSplitting(null)}
         />
       )}
+
+      {dialog}
 
       {profileOpen && (
         <ProfileModal
