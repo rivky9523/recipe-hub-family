@@ -32,7 +32,7 @@ export default function UserMenu({ user, theme, importing, onToggleTheme, onProf
         aria-expanded={open}
       >
         <Avatar name={user.username} size={34} />
-        <span className="user-menu-name">{user.username}</span>
+        <span className="user-menu-name" dir="auto" title={user.username}>{user.username}</span>
         <span className="chev" aria-hidden="true">▾</span>
       </button>
 
@@ -41,7 +41,8 @@ export default function UserMenu({ user, theme, importing, onToggleTheme, onProf
           <div className="menu-head">
             <Avatar name={user.username} size={40} />
             <div>
-              <strong>{user.username}</strong>
+              {/* במייל ארוך — מעבר שורה לפני ה-@ ולא באמצע השם */}
+              <strong dir="auto">{user.username.split('@').map((part, i) => (i ? <span key={i}><wbr />@{part}</span> : part))}</strong>
               <span className={`role-badge ${user.isAdmin ? 'admin' : 'user'}`}>
                 {user.isAdmin ? t('role.admin') : t('role.user')}
               </span>
