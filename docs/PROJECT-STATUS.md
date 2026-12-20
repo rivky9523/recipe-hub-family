@@ -53,7 +53,7 @@ docker run --rm -v "<תיקיית השירות>:/app" -v recipe-hub-m2:/root/.m2
 
 | שירות | טכנולוגיה | תפקיד |
 |---|---|---|
-| `frontend` | React 18 + Vite, ‏axios, ‏mammoth | האתר. שלוש שפות (עברית, אנגלית, ספרדית) ותמיכה בכתיבה מימין לשמאל |
+| `frontend` | React 18 + Vite, ‏axios, ‏mammoth | האתר. שתי שפות (עברית ואנגלית) ותמיכה בכתיבה מימין לשמאל |
 | `security-service` | Spring Boot 4.1, Java 17, ‏jjwt | כניסה והרשמה, בדיקת JWT, והעברת בקשות לשירות הנתונים |
 | `jpa-service` | Spring Boot 3.5, Java 17, ‏JPA | כל הנתונים וכל כללי ההרשאות |
 | מסד נתונים | PostgreSQL 15 | |

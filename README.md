@@ -74,7 +74,7 @@ Everyone sees all recipes (Recipe Hub is a shared hub) and can rate and favorite
 - 🖨️ **Print / export to PDF** — every recipe is printable in a clean view (Save as PDF from the browser)
 - 🔍 Free-text search + category filter
 - 🏷️ Colorful categories, prep time, toast notifications, loading states
-- 🌐 **Multi-language UI** (English / Hebrew / Spanish) with RTL support
+- 🌐 **Multi-language UI** (English / Hebrew) with RTL support
 - 🔄 Automatic logout when the token expires
 
 ## Authentication flow (how it works behind the scenes)
