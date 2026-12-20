@@ -43,16 +43,20 @@ export function parseRecipeText(rawText) {
   let explicitCategory = null
   let source = head.source
   let hasInstructionsHeader = false
+  const notes = []
 
   for (let line of lines.slice(1)) {
     if (META_LINE.test(line)) {
       const [key, ...rest] = line.split(/[:：]/)
       const value = rest.join(':').trim()
       if (/של|מקור|מאת|recipe|source/i.test(key)) {
-        source = value.slice(0, 100)
+        // שם בסוגריים ליד הכותרת וגם שורת מקור: שומרים את שניהם
+        source = [...new Set([source, value].filter(Boolean))].join(', ')
       } else if (/קטגוריה|category/i.test(key)) {
         const en = VALID_CATEGORIES.find((c) => c.toLowerCase() === value.toLowerCase())
         explicitCategory = en || HEBREW_CATEGORY[value] || value.slice(0, 40) || null
+      } else {
+        notes.push(line) // זמן, כמות ומנות: נשמרים בתיאור כמו שנכתבו
       }
       continue
     }
@@ -97,7 +101,7 @@ export function parseRecipeText(rawText) {
 
   return {
     title,
-    description: sections.description.join('\n'),
+    description: [...sections.description, ...notes].join('\n'),
     ingredients: sections.ingredients.join('\n'),
     instructions: sections.instructions.join('\n'),
     source: source.slice(0, 100),
@@ -156,6 +160,12 @@ function htmlToBlocks(html) {
           .map((n) => n.textContent).join('')
         pushText(own, false)
         el.querySelectorAll(':scope > ul, :scope > ol').forEach(walk)
+      } else if (tag === 'TR') {
+        // שורת טבלה כמו "2 כוסות | קמח" היא שורה אחת; תאים ארוכים נשארים נפרדים
+        const cells = [...el.children].map((c) => c.textContent.trim())
+        const simple = [...el.children].every((c) => c.children.length <= 1 && !c.querySelector('ul, ol, table') && !c.textContent.includes('\n'))
+        if (simple && cells.join(' ').length < 60) pushText(cells.filter(Boolean).join(' '), false)
+        else walk(el)
       } else if (el.children.length) walk(el)
       else pushText(el.textContent, false)
     }

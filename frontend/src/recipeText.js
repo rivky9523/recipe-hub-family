@@ -226,5 +226,9 @@ export function splitIngredientsAndSteps(lines) {
     cost += k === 'ingredient' ? -1 : stepCost(k, lines[i])
     if (cost < min || (cost === min && k === 'ingredient')) { min = cost; best = i + 1 }
   })
+  // מצרך לא מוכר בסוף הרשימה ("קישוא"), לפני הפעולה הראשונה
+  let end = best
+  while (end < lines.length && kinds[end] === 'other' && words(clean(lines[end])) <= 3 && !/[.,!]$/.test(clean(lines[end]))) end++
+  if (kinds[end] === 'step') best = end
   return [lines.slice(0, best), lines.slice(best)]
 }
