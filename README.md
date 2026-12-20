@@ -33,10 +33,10 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 | ![Recipe detail](docs/screenshots/recipe-detail.jpg) | ![Stews category](docs/screenshots/stews.jpg) |
 | **Comments feed** | **Dark mode** |
 | ![Comments feed](docs/screenshots/comments.jpg) | ![Dark mode](docs/screenshots/recipes-dark.jpg) |
+| **Managing users (admin)** | **Recipe booklet** |
+| ![Managing users](docs/screenshots/users.jpg) | ![Recipe booklet: cover and contents](docs/screenshots/booklet.jpg) |
 
-<p align="center"><b>Managing users (admin)</b><br><img src="docs/screenshots/users.jpg" alt="Managing users" width="100%"></p>
-
-The category screen is from the live site; the recipe, comments, dark mode and users screens use sample data. [Photo credits](docs/screenshots/CREDITS.md)
+The category screen is from the live site; the other screens use sample data. [Photo credits](docs/screenshots/CREDITS.md)
 
 ## Features
 
