@@ -13,6 +13,8 @@ import { categoryColor, categoryEmoji } from '../categories'
 import LanguageSelect from '../components/LanguageSelect'
 import UserMenu from '../components/UserMenu'
 import { printBooklet } from '../booklet'
+import { imageSrc } from '../imageTools'
+import { photoUrl } from '../tempPhotos'
 
 const PAGE_SIZE = 9
 
@@ -171,6 +173,21 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
     load()
   }
 
+  // זמני: קישורי תמונות חד-פעמיים למתכונים קיימים בלי תמונה (ראו tempPhotos.js)
+  const [filling, setFilling] = useState(false)
+  const noPhoto = user.isAdmin ? recipes.filter((r) => !imageSrc(r) && photoUrl(r)) : []
+  const fillPhotos = async () => {
+    if (!window.confirm(`להוסיף תמונות ל-${noPhoto.length} מתכונים שאין להם תמונה?`)) return
+    setFilling(true)
+    let ok = 0
+    for (const r of noPhoto) {
+      try { await recipesApi.update(r.id, { ...r, imageUrl: photoUrl(r) }); ok++ } catch { /* ממשיכים לבא */ }
+    }
+    await load()
+    setFilling(false)
+    showToast(`נוספו תמונות ל-${ok} מתוך ${noPhoto.length} מתכונים`, ok === noPhoto.length ? 'success' : 'error')
+  }
+
   // ADMIN: אישור / דחייה של מתכון שממתין
   const handleStatus = async (recipe, approve) => {
     try {
@@ -310,6 +327,11 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
           </div>
           {view !== 'pending' && (
             <div className="page-actions">
+              {noPhoto.length > 0 && (
+                <button className="btn-primary" onClick={fillPhotos} disabled={filling}>
+                  {filling ? t('action.pleaseWait') : `🖼️ הוספת תמונות (${noPhoto.length})`}
+                </button>
+              )}
               <button className="btn-ghost" onClick={() => fileInput.current?.click()} disabled={importing}>
                 {importing ? t('action.pleaseWait') : t('action.importWord')}
               </button>

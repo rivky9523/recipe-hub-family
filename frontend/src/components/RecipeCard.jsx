@@ -7,26 +7,13 @@ import { textDir } from '../textDir'
 import { isPending, isRejected } from '../recipeRules'
 
 
-// תמונת אוכל אוטומטית לפי הקטגוריה (כשאין תמונה משלך / כשהיא נשברת)
-function foodFallback(recipe) {
-  const tag = encodeURIComponent((recipe.category || 'food').toLowerCase())
-  return `https://loremflickr.com/400/250/food,${tag}?lock=${recipe.id || 1}`
-}
-
 export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, matchCount = 0, kitchenTotal = 0, onApprove, onReject }) {
   const { t } = useLang()
   const color = categoryColor(recipe.category)
-  const fallback = foodFallback(recipe)
-  const [src, setSrc] = useState(imageSrc(recipe) || fallback)
-  const [failed, setFailed] = useState(false)
-  // מתכון שקיבל תמונה חדשה — מציגים אותה מיד
-  const currentSrc = imageSrc(recipe) || fallback
-  useEffect(() => { setSrc(currentSrc); setFailed(false) }, [currentSrc])
-
-  const onImgError = () => {
-    if (src !== fallback) setSrc(fallback)
-    else setFailed(true)
-  }
+  // בלי תמונה, או כשהתמונה לא נטענת: ציור לפי הקטגוריה
+  const src = imageSrc(recipe)
+  const [failed, setFailed] = useState(!src)
+  useEffect(() => { setFailed(!src) }, [src])
 
   return (
     <article className="card">
@@ -41,7 +28,7 @@ export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, m
         {failed ? (
           <span className="card-media-emoji">{categoryEmoji(recipe.category)}</span>
         ) : (
-          <img src={src} alt={recipe.title} loading="lazy" onError={onImgError} />
+          <img src={src} alt={recipe.title} loading="lazy" onError={() => setFailed(true)} />
         )}
         <div className="card-media-shade" />
         <button

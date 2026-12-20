@@ -7,22 +7,15 @@ import { textDir } from '../textDir'
 import { isPending, isRejected } from '../recipeRules'
 
 
-function foodFallback(recipe) {
-  const tag = encodeURIComponent((recipe.category || 'food').toLowerCase())
-  return `https://loremflickr.com/640/360/food,${tag}?lock=${recipe.id || 1}`
-}
-
 export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprove, onReject, onClose, onEdit, onDelete, onToggleFavorite, onRate, onPrint }) {
   const { t } = useLang()
   const color = categoryColor(recipe.category)
   // כיוון אחד לכל המתכון, כדי שהחלקים שלו יהיו מיושרים לאותו צד
   const dir = textDir(recipe.title, recipe.description, recipe.ingredients, recipe.instructions)
-  const fallback = foodFallback(recipe)
-  const [src, setSrc] = useState(imageSrc(recipe) || fallback)
-  const [failed, setFailed] = useState(false)
-  // מתכון שקיבל תמונה חדשה — מציגים אותה מיד
-  const currentSrc = imageSrc(recipe) || fallback
-  useEffect(() => { setSrc(currentSrc); setFailed(false) }, [currentSrc])
+  // בלי תמונה, או כשהתמונה לא נטענת: ציור לפי הקטגוריה
+  const src = imageSrc(recipe)
+  const [failed, setFailed] = useState(!src)
+  useEffect(() => { setFailed(!src) }, [src])
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
@@ -30,17 +23,12 @@ export default function RecipeDetailModal({ recipe, canModify, isAdmin, onApprov
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const onImgError = () => {
-    if (src !== fallback) setSrc(fallback)
-    else setFailed(true)
-  }
-
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal detail-modal" onClick={(e) => e.stopPropagation()}>
         <div className="detail-hero" style={failed ? { background: `linear-gradient(135deg, ${color}, #6366f1)` } : undefined}>
           {failed ? <span className="detail-hero-emoji">{categoryEmoji(recipe.category)}</span>
-            : <img src={src} alt={recipe.title} onError={onImgError} />}
+            : <img src={src} alt={recipe.title} onError={() => setFailed(true)} />}
           <button className="detail-close" onClick={onClose} aria-label="Close dialog">✕</button>
           <button
             className={`fav-btn ${recipe.favorite ? 'on' : ''}`}
