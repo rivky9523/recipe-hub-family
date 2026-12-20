@@ -29,12 +29,12 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 | Home / login | Recipe list |
 |:---:|:---:|
 | ![Login screen](docs/screenshots/login.jpg) | ![Recipe list](docs/screenshots/recipes-light.jpg) |
-| **Recipe view** | **Approval feed (admin)** |
-| ![Recipe detail](docs/screenshots/recipe-detail.jpg) | ![Approval feed](docs/screenshots/approval.jpg) |
+| **Recipe view** | **Browsing a category** |
+| ![Recipe detail](docs/screenshots/recipe-detail.jpg) | ![Stews category](docs/screenshots/stews.jpg) |
 | **Comments feed** | **Dark mode** |
 | ![Comments feed](docs/screenshots/comments.jpg) | ![Dark mode](docs/screenshots/recipes-dark.jpg) |
 
-Shown with sample users and comments. [Photo credits](docs/screenshots/CREDITS.md)
+Shown with sample data. [Photo credits](docs/screenshots/CREDITS.md)
 
 ## Features
 
