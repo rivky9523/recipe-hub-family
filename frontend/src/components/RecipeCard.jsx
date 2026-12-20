@@ -2,29 +2,25 @@ import { useState, useEffect } from 'react'
 import StarRating from './StarRating'
 import { useLang } from '../i18n.jsx'
 import { imageSrc } from '../imageTools'
+import { foodPhoto } from '../foodPhotos'
 import { categoryColor, categoryEmoji } from '../categories'
 import { textDir } from '../textDir'
 import { isPending, isRejected } from '../recipeRules'
 
 
-// תמונת אוכל אוטומטית לפי הקטגוריה (כשאין תמונה משלך / כשהיא נשברת)
-function foodFallback(recipe) {
-  const tag = encodeURIComponent((recipe.category || 'food').toLowerCase())
-  return `https://loremflickr.com/400/250/food,${tag}?lock=${recipe.id || 1}`
-}
-
 export default function RecipeCard({ recipe, onView, onToggleFavorite, onRate, matchCount = 0, kitchenTotal = 0, onApprove, onReject }) {
   const { t } = useLang()
   const color = categoryColor(recipe.category)
-  const fallback = foodFallback(recipe)
-  const [src, setSrc] = useState(imageSrc(recipe) || fallback)
-  const [failed, setFailed] = useState(false)
-  // מתכון שקיבל תמונה חדשה — מציגים אותה מיד
+  // אין תמונה משלו (או שהיא נשברה): תמונת אוכל לפי שם המתכון
+  const fallback = foodPhoto(recipe)
   const currentSrc = imageSrc(recipe) || fallback
-  useEffect(() => { setSrc(currentSrc); setFailed(false) }, [currentSrc])
+  const [src, setSrc] = useState(currentSrc)
+  const [failed, setFailed] = useState(!currentSrc)
+  // מתכון שקיבל תמונה חדשה — מציגים אותה מיד
+  useEffect(() => { setSrc(currentSrc); setFailed(!currentSrc) }, [currentSrc])
 
   const onImgError = () => {
-    if (src !== fallback) setSrc(fallback)
+    if (fallback && src !== fallback) setSrc(fallback)
     else setFailed(true)
   }
 
