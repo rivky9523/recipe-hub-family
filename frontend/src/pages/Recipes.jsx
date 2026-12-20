@@ -426,7 +426,6 @@ export default function Recipes({ user, onLogout, showToast, theme, onToggleThem
         <span>🍳 Recipe Hub</span>
         <span>{t('footer.text')}</span>
         <span>© {new Date().getFullYear()}</span>
-        <a href="/food/credits.html" target="_blank" rel="noreferrer">{t('footer.photoCredits')}</a>
       </footer>
 
       {viewing && (
