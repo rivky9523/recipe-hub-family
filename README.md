@@ -34,7 +34,7 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 | **Comments feed** | **Dark mode** |
 | ![Comments feed](docs/screenshots/comments.jpg) | ![Dark mode](docs/screenshots/recipes-dark.jpg) |
 
-Shown with sample data. [Photo credits](docs/screenshots/CREDITS.md)
+The category screen is from the live site; the recipe, comments and dark mode screens use sample data. [Photo credits](docs/screenshots/CREDITS.md)
 
 ## Features
 
