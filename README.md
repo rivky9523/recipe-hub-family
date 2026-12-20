@@ -28,11 +28,13 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 
 | Home / login | Recipe list |
 |:---:|:---:|
-| ![Login screen](docs/screenshots/login.png) | ![Recipe list](docs/screenshots/recipes-light.png) |
+| ![Login screen](docs/screenshots/login.jpg) | ![Recipe list](docs/screenshots/recipes-light.jpg) |
 | **Recipe view** | **Approval feed (admin)** |
-| ![Recipe detail](docs/screenshots/recipe-detail.png) | ![Approval feed](docs/screenshots/approval.png) |
-| **Dark mode** | |
-| ![Dark mode](docs/screenshots/recipes-dark.png) | |
+| ![Recipe detail](docs/screenshots/recipe-detail.jpg) | ![Approval feed](docs/screenshots/approval.jpg) |
+| **Comments feed** | **Dark mode** |
+| ![Comments feed](docs/screenshots/comments.jpg) | ![Dark mode](docs/screenshots/recipes-dark.jpg) |
+
+Shown with sample users and comments. [Photo credits](docs/screenshots/CREDITS.md)
 
 ## Features
 
