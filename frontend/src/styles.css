@@ -295,7 +295,8 @@ input:focus, select:focus, textarea:focus {
 .btn-approve { background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
 .btn-approve:hover { filter: brightness(1.08); }
 .form-note { font-size: 13px; color: var(--muted, #6b7280); margin: 12px 0 0; }
-.wake-note { margin-top: 14px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.5; }
+.spinner { display: inline-block; width: 16px; height: 16px; margin-inline-end: 9px; vertical-align: -3px; border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ================= עיצוב מחודש: מבנה האתר ================= */
 .app { min-height: 100vh; display: flex; flex-direction: column; }

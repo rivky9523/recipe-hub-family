@@ -10,7 +10,6 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [slow, setSlow] = useState(false) // השרת מתעורר (ענן חינמי)
 
   const isRegister = mode === 'register'
 
@@ -18,7 +17,6 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
     e.preventDefault()
     if (!username.trim() || !password.trim()) return
     setLoading(true)
-    const slowTimer = setTimeout(() => setSlow(true), 4000)
     try {
       const token = isRegister
         ? await register(username, password)
@@ -35,8 +33,6 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
         showToast(t('toast.loginFailed'), 'error')
       }
     } finally {
-      clearTimeout(slowTimer)
-      setSlow(false)
       setLoading(false)
     }
   }
@@ -127,10 +123,9 @@ export default function Login({ onLogin, showToast, theme, onToggleTheme }) {
               placeholder="••••••••"
             />
             <button className="btn-primary" type="submit" disabled={loading}>
-              {loading ? t('action.pleaseWait') : isRegister ? t('action.createAccount') : t('action.signIn')}
+              {loading ? <><span className="spinner" aria-hidden="true" />{t('action.pleaseWait')}</> : isRegister ? t('action.createAccount') : t('action.signIn')}
             </button>
           </form>
-          {slow && <p className="wake-note">☕ {t('login.wakingUp')}</p>}
 
           <div className="switch-mode">
             {isRegister ? (
