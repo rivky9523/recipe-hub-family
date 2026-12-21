@@ -1,6 +1,6 @@
 # Photo credits
 
-The food photos visible in the screenshots, except in `stews.jpg`, are from Wikimedia Commons. They are cropped and scaled by the site.
+The food photos visible in the screenshots, except in `stews-category.jpg`, are from Wikimedia Commons. They are cropped and scaled by the site.
 
 | Photo | Author | License |
 |---|---|---|

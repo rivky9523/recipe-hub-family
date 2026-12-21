@@ -30,7 +30,7 @@ A family recipe site for collecting, sharing and printing recipes, built as micr
 |:---:|:---:|
 | ![Login screen](docs/screenshots/login.jpg) | ![Recipe list](docs/screenshots/recipes-light.jpg) |
 | **Recipe view** | **Browsing a category** |
-| ![Recipe detail](docs/screenshots/recipe-detail.jpg) | ![Stews category](docs/screenshots/stews.jpg) |
+| ![Recipe detail](docs/screenshots/recipe-detail.jpg) | ![Stews category](docs/screenshots/stews-category.jpg) |
 | **Comments feed** | **Dark mode** |
 | ![Comments feed](docs/screenshots/comments.jpg) | ![Dark mode](docs/screenshots/recipes-dark.jpg) |
 | **Managing users (admin)** | **Recipe booklet** |
